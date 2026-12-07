@@ -1,0 +1,11 @@
+// Cloudflare deploy settings for Upscore.
+// The website is just the files in the "public" folder; Cloudflare serves them as-is.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "upscore",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
