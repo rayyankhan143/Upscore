@@ -4,6 +4,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "upscore",
   "compatibility_date": "2026-11-01",
+  // Production site: upscore.<your-subdomain>.workers.dev
+  "workers_dev": true,
+  // Preview links for test builds from other branches (pull requests)
+  "preview_urls": true,
+  // Needed by Cloudflare's preview builds (`npx wrangler preview`). Empty is fine.
+  "previews": {},
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
