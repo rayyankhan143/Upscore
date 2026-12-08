@@ -11,6 +11,10 @@ Everything you'll usually change is in two files inside `public/`:
 
 Save, commit, and push to `main`. Cloudflare deploys it automatically in about a minute.
 
+## Design
+
+Colors and fonts are set at the top of `public/styles.css`. Animations and the menu live in `public/ui.js`. The homepage's "Try one now" box shows the first question in `public/questions.js`.
+
 ## How it's hosted
 
 Cloudflare Workers serves the files in `public/` as static assets (see `wrangler.jsonc`). There is no build step.
