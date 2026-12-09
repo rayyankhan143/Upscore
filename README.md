@@ -21,7 +21,7 @@ Students can create a free account (`/signup.html`) to save practice answers and
 Admins see every account at `/admin.html`, can make other people admin, and can reset passwords.
 
 - The account API lives in `worker/index.js` and stores data in a Cloudflare D1 database called `upscore-db`
-  (Cloudflare creates it automatically on the first deploy; tables are created on first use).
+  (tables are created automatically on first use).
 - The admin is whoever signs up or logs in with the owner's email. Only a SHA-256 fingerprint of that email is in
   the code (`ADMIN_EMAIL_SHA256`). You can also set an `ADMIN_EMAIL` variable in the Cloudflare dashboard.
 - Passwords are never stored, only salted PBKDF2 hashes.
