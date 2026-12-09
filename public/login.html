@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Upscore</title>
+  <meta name="description" content="Log in to your free Upscore account.">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="/#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/#class">Live class</a></li>
+        <li><a href="/#shorts-section">Shorts</a></li>
+        <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/#class">Live class</a>
+      <a href="/#shorts-section">Shorts</a>
+      <a href="/practice.html">Practice</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="auth">
+    <section class="dark auth-side">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div><canvas class="glyphs"></canvas></div>
+      <div>
+        <span class="eyebrow eyebrow-lime">Upscore account · free</span>
+        <h1>Welcome<br><em>back.</em></h1>
+        <ul class="auth-perks"><li>Pick up where you left off</li><li>See your accuracy by section</li><li>Free forever</li></ul>
+      </div>
+    </section>
+      <section class="paper auth-main">
+        <div class="auth-card">
+          <h2>Log in</h2>
+          <p class="sub">New here? <a href="/signup.html">Create a free account</a></p>
+          <form class="form" id="login-form" novalidate>
+            <div class="form-error" id="form-error" role="alert"></div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="input-wrap">
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+                <button class="peek" type="button" data-peek="password">Show</button>
+              </div>
+            </div>
+            <button class="btn btn-dark btn-lg" type="submit">Log in <span class="arrow" aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-foot">Forgot your password? Ask in the weekly live class and we'll reset it for you.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

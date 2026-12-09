@@ -16,6 +16,7 @@
   <a class="skip" href="/#main">Skip to content</a>
 
   <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
     <nav class="nav" aria-label="Main">
       <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
       <ul class="nav-links">
@@ -24,7 +25,8 @@
         <li><a href="/practice.html" aria-current="page">Practice</a></li>
         <li><a href="/#faq">FAQ</a></li>
       </ul>
-      <a class="btn btn-lime btn-sm nav-cta" href="/#class">Join free <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
     </nav>
     <div class="mobile-menu" id="mobile-menu" hidden>
@@ -32,7 +34,8 @@
       <a href="/#shorts-section">Shorts</a>
       <a href="/practice.html">Practice</a>
       <a href="/#faq">FAQ</a>
-      <a class="btn btn-lime" href="/#class">Join the free class →</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
     </div>
   </header>
 
@@ -61,6 +64,11 @@
             <span id="score">0 answered</span>
             <span class="progress" aria-hidden="true"><i id="progress"></i></span>
           </div>
+        </div>
+
+        <div class="save-banner" id="save-banner" hidden>
+          <p><b>Save your progress.</b> Create a free account to track your accuracy over time.</p>
+          <a class="btn btn-lime btn-sm" href="/signup.html">Create free account →</a>
         </div>
 
         <div class="questions" id="questions">

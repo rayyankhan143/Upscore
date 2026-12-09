@@ -75,6 +75,100 @@
     revealEls.forEach(show);
   }
 
+  // ---- Scroll progress bar
+  var prog = document.querySelector(".scroll-progress");
+  if (prog) {
+    var setProg = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.setProperty("--p", max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+    };
+    window.addEventListener("scroll", setProg, { passive: true });
+    setProg();
+  }
+
+  // ---- Manifesto: split into words that light up as you scroll
+  document.querySelectorAll("[data-words]").forEach(function (p) {
+    var highlight = /^(phone\.|zero|live,)$/i;
+    p.innerHTML = p.textContent.trim().split(/\s+/).map(function (w) {
+      var safe = w.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      return '<span class="w' + (highlight.test(w) ? " hl" : "") + '">' + safe + "</span>";
+    }).join(" ");
+    var words = p.querySelectorAll(".w");
+    function paint() {
+      var r = p.getBoundingClientRect();
+      var vh = window.innerHeight;
+      var prog = reduced ? 1 : (vh * 0.85 - r.top) / (r.height + vh * 0.35);
+      var n = Math.round(Math.max(0, Math.min(1, prog)) * words.length);
+      for (var i = 0; i < words.length; i++) words[i].classList.toggle("on", i < n);
+    }
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+    paint();
+  });
+
+  // ---- Hero: floating SAT symbols that drift and move away from the cursor
+  document.querySelectorAll("canvas.glyphs").forEach(function (cv) {
+    if (reduced) return;
+    var ctx = cv.getContext("2d");
+    var chars = ["x²", "π", "√", "∑", "÷", "≠", "y=mx+b", "%", "a²+b²", "∠", "Δ", ";", "—", "f(x)", "≈", "∞", "A", "B", "C", "D", "1600"];
+    var dots = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var mouse = { x: -9999, y: -9999 };
+    var running = true;
+    function size() {
+      var r = cv.getBoundingClientRect();
+      W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.round(Math.min(34, Math.max(14, W * H / 38000)));
+      dots = [];
+      for (var i = 0; i < count; i++) {
+        dots.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+          ox: 0, oy: 0,
+          s: 12 + Math.random() * 20,
+          c: chars[i % chars.length],
+          a: 0.08 + Math.random() * 0.16,
+          lime: Math.random() < 0.18
+        });
+      }
+    }
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < -40) d.x = W + 40; if (d.x > W + 40) d.x = -40;
+        if (d.y < -40) d.y = H + 40; if (d.y > H + 40) d.y = -40;
+        var dx = d.x - mouse.x, dy = d.y - mouse.y, dist = Math.sqrt(dx * dx + dy * dy);
+        var push = dist < 160 ? (160 - dist) / 160 : 0;
+        d.ox += ((dist ? dx / dist : 0) * push * 40 - d.ox) * 0.08;
+        d.oy += ((dist ? dy / dist : 0) * push * 40 - d.oy) * 0.08;
+        ctx.font = "600 " + d.s + "px 'Instrument Serif', Georgia, serif";
+        ctx.fillStyle = d.lime ? "rgba(198,244,50," + (d.a + push * 0.6) + ")" : "rgba(244,241,234," + (d.a + push * 0.5) + ")";
+        ctx.fillText(d.c, d.x + d.ox, d.y + d.oy);
+      }
+      requestAnimationFrame(frame);
+    }
+    var host = cv.closest("section") || cv.parentElement;
+    host.addEventListener("pointermove", function (e) {
+      var r = cv.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    host.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        var vis = en[0].isIntersecting;
+        if (vis && !running) { running = true; requestAnimationFrame(frame); }
+        running = vis;
+      }).observe(cv);
+    }
+    window.addEventListener("resize", size);
+    size();
+    requestAnimationFrame(frame);
+  });
+
   if (!finePointer || reduced) return;
 
   // ---- Magnetic buttons
@@ -109,6 +203,57 @@
     area.addEventListener("mouseleave", function () { card.style.transform = ""; });
   });
 })();
+
+// ---- Accounts: talk to the API, and show "Log in" or your name in the menu.
+window.Upscore = window.Upscore || {};
+window.Upscore.api = function (path, body) {
+  var opts = { credentials: "same-origin", headers: {} };
+  if (body !== undefined) {
+    opts.method = "POST";
+    opts.headers["content-type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  return fetch(path, opts).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (data) {
+      if (!r.ok) {
+        var err = new Error(data.error || "Something went wrong. Please try again.");
+        err.status = r.status;
+        throw err;
+      }
+      return data;
+    });
+  });
+};
+window.Upscore.me = window.Upscore.api("/api/me").catch(function () { return { user: null }; });
+window.Upscore.me.then(function (data) {
+  var u = data && data.user;
+  if (!u) return;
+  var first = String(u.name || "").split(" ")[0] || "Account";
+  document.querySelectorAll("[data-auth-link]").forEach(function (a) {
+    a.href = "/account.html";
+    a.textContent = "";
+    if (a.classList.contains("nav-account")) {
+      a.classList.add("signed-in");
+      var av = document.createElement("span");
+      av.className = "avatar";
+      av.textContent = first.charAt(0).toUpperCase();
+      var nm = document.createElement("span");
+      nm.className = "nav-name";
+      nm.textContent = first;
+      a.appendChild(av);
+      a.appendChild(nm);
+      a.setAttribute("aria-label", "Your account");
+    } else {
+      a.textContent = "Your account";
+    }
+  });
+  document.querySelectorAll("[data-auth-cta]").forEach(function (a) {
+    a.href = "/practice.html";
+    var arrow = a.querySelector(".arrow");
+    a.textContent = a.classList.contains("nav-cta") ? "Practice " : "Keep practicing ";
+    if (arrow) a.appendChild(arrow);
+  });
+});
 
 // ---- Builds one practice question card. Used by the homepage and the practice page.
 window.UpscoreQuestion = function (q, label, onAnswer) {

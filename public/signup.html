@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your free account | Upscore</title>
+  <meta name="description" content="Create a free Upscore account to save your SAT practice and track your progress.">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="/#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/#class">Live class</a></li>
+        <li><a href="/#shorts-section">Shorts</a></li>
+        <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/#class">Live class</a>
+      <a href="/#shorts-section">Shorts</a>
+      <a href="/practice.html">Practice</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="auth">
+    <section class="dark auth-side">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div><canvas class="glyphs"></canvas></div>
+      <div>
+        <span class="eyebrow eyebrow-lime">Upscore account · free</span>
+        <h1>Your score,<br><em>tracked.</em></h1>
+        <ul class="auth-perks"><li>Save every practice answer</li><li>Track accuracy in Math and Reading &amp; Writing</li><li>Set a target score to aim for</li><li>Free forever. No card, no catch.</li></ul>
+      </div>
+    </section>
+      <section class="paper auth-main">
+        <div class="auth-card">
+          <h2>Create your account</h2>
+          <p class="sub">Already have one? <a href="/login.html">Log in</a></p>
+          <form class="form" id="signup-form" novalidate>
+            <div class="form-error" id="form-error" role="alert"></div>
+            <div class="field">
+              <label for="name">Your name</label>
+              <input class="input" id="name" name="name" autocomplete="name" required maxlength="100" placeholder="Alex Khan">
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="input-wrap">
+                <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+                <button class="peek" type="button" data-peek="password">Show</button>
+              </div>
+              <div class="strength" id="strength" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <span class="hint" id="strength-label">Use 8+ characters. Mixing words, numbers and symbols makes it stronger.</span>
+            </div>
+            <div class="target">
+              <div class="target-top"><label for="target">Target SAT score</label><span class="target-num" id="target-num">1400</span></div>
+              <input id="target" name="target" type="range" min="800" max="1600" step="10" value="1400">
+              <span class="hint">You can aim higher later. Most top colleges look for 1400+.</span>
+            </div>
+            <button class="btn btn-dark btn-lg" type="submit">Create free account <span class="arrow" aria-hidden="true">→</span></button>
+          </form>
+          <p class="form-foot">By creating an account you agree to keep it to yourself. We never sell your data.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

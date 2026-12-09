@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Upscore</title>
+  <meta name="description" content="Upscore admin dashboard.">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="/#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/#class">Live class</a></li>
+        <li><a href="/#shorts-section">Shorts</a></li>
+        <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/#class">Live class</a>
+      <a href="/#shorts-section">Shorts</a>
+      <a href="/practice.html">Practice</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dark app-hero">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div></div>
+      <div class="container">
+        <div>
+          <span class="eyebrow eyebrow-lime">Admin</span>
+          <h1>Upscore <em>dashboard.</em></h1>
+          <p id="admin-sub">Loading…</p>
+        </div>
+        <a class="btn btn-ghost" href="/account.html">My account</a>
+      </div>
+    </section>
+    <section class="paper app-body">
+      <div class="container">
+        <div class="cards four" style="margin-bottom:1rem">
+          <div class="card"><div class="stat-label">Accounts</div><div class="stat-num" id="t-users">–</div></div>
+          <div class="card"><div class="stat-label">New this week</div><div class="stat-num" id="t-new">–</div></div>
+          <div class="card"><div class="stat-label">Logged in now</div><div class="stat-num" id="t-active">–</div></div>
+          <div class="card"><div class="stat-label">Answers saved</div><div class="stat-num" id="t-answers">–</div></div>
+        </div>
+        <div class="table-wrap">
+          <table class="users">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Target</th><th class="num">Answered</th><th>Joined</th><th>Last login</th><th></th></tr></thead>
+            <tbody id="user-rows"><tr><td colspan="8" class="loading-block">Loading accounts…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account | Upscore</title>
+  <meta name="description" content="Your Upscore progress.">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="/#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/#class">Live class</a></li>
+        <li><a href="/#shorts-section">Shorts</a></li>
+        <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/#class">Live class</a>
+      <a href="/#shorts-section">Shorts</a>
+      <a href="/practice.html">Practice</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dark app-hero">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div></div>
+      <div class="container">
+        <div>
+          <span class="eyebrow eyebrow-lime">Your account</span>
+          <h1 id="hello">Hi<em>.</em></h1>
+          <p id="hello-sub">Loading your progress…</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-ghost" id="admin-link" href="/admin.html" hidden>Admin dashboard</a>
+          <button class="btn btn-ghost" type="button" id="logout">Log out</button>
+        </div>
+      </div>
+    </section>
+    <section class="paper app-body">
+      <div class="container">
+        <div class="cards" style="gap:1rem">
+          <div class="card feature">
+            <div class="acc-ring">
+              <svg viewBox="0 0 200 200"><circle class="t" cx="100" cy="100" r="84"/><circle class="f" id="acc-ring" cx="100" cy="100" r="84"/></svg>
+              <b><span id="acc">0</span><small>% accuracy</small></b>
+            </div>
+            <div>
+              <div class="cards two" style="margin-bottom:1.5rem">
+                <div><div class="stat-label">Questions answered</div><div class="stat-num" id="answered">0</div></div>
+                <div><div class="stat-label">Target score</div><div class="stat-num" id="target-score">–</div></div>
+              </div>
+              <div class="sec-bars">
+                <div class="sec-bar"><span>Math</span><span id="math-label">0 / 0</span><i><b id="math-bar"></b></i></div>
+                <div class="sec-bar"><span>Reading &amp; Writing</span><span id="rw-label">0 / 0</span><i><b id="rw-bar"></b></i></div>
+              </div>
+              <div class="btn-row" style="margin-top:1.75rem">
+                <a class="btn btn-lime" href="/practice.html">Keep practicing <span class="arrow" aria-hidden="true">→</span></a>
+                <a class="btn btn-ghost" href="/#class">Next live class</a>
+              </div>
+            </div>
+          </div>
+          <div class="cards two">
+            <div class="card">
+              <h3>Your details</h3>
+              <p class="stat-label">Name</p><p id="d-name" style="margin:.2rem 0 1rem;font-weight:600">–</p>
+              <p class="stat-label">Email</p><p id="d-email" style="margin:.2rem 0 1rem;font-weight:600">–</p>
+              <p class="stat-label">Member since</p><p id="d-since" style="margin:.2rem 0 0;font-weight:600">–</p>
+            </div>
+            <div class="card">
+              <h3>Change password</h3>
+              <form class="form" id="pw-form" novalidate>
+                <div class="form-error" id="pw-error" role="alert"></div>
+                <div class="form-ok" id="pw-ok" role="status">Password changed.</div>
+                <div class="field"><label for="current">Current password</label><input class="input" id="current" type="password" autocomplete="current-password" required></div>
+                <div class="field"><label for="newpw">New password</label><input class="input" id="newpw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+                <button class="btn btn-dark" type="submit">Update password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

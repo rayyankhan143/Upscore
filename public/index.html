@@ -18,6 +18,7 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
     <nav class="nav" aria-label="Main">
       <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
       <ul class="nav-links">
@@ -26,7 +27,8 @@
         <li><a href="/practice.html">Practice</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
-      <a class="btn btn-lime btn-sm nav-cta" href="#class">Join free <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
     </nav>
     <div class="mobile-menu" id="mobile-menu" hidden>
@@ -34,7 +36,8 @@
       <a href="#shorts-section">Shorts</a>
       <a href="/practice.html">Practice</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-lime" href="#class">Join the free class →</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
     </div>
   </header>
 
@@ -45,6 +48,7 @@
         <div class="glow glow-1"></div>
         <div class="glow glow-2"></div>
         <div class="grid-lines"></div>
+        <canvas class="glyphs"></canvas>
       </div>
       <div class="container hero-inner">
         <div class="hero-copy">
@@ -59,7 +63,7 @@
           <p class="lead reveal">Upscore is 100% free Digital SAT prep. A live class every week, one-minute strategy Shorts, and practice questions with step-by-step explanations. No fees, no catch.</p>
           <div class="btn-row reveal">
             <a class="btn btn-lime btn-lg magnetic" href="#class">Join the free weekly class <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost btn-lg" href="/practice.html">Try a question</a>
+            <a class="btn btn-ghost btn-lg" href="/signup.html" data-auth-cta>Create free account</a>
           </div>
           <ul class="hero-points reveal">
             <li><b>$0</b> forever</li>
@@ -107,6 +111,14 @@
       </div>
     </div>
 
+
+    <!-- MANIFESTO -->
+    <section class="paper manifesto-section">
+      <div class="container">
+        <p class="manifesto" data-words>Great SAT prep shouldn't cost more than a phone. Upscore teaches the same strategies expensive courses do, live, every week, for exactly zero dollars.</p>
+      </div>
+    </section>
+
     <!-- WHAT YOU GET -->
     <section class="paper" id="about">
       <div class="container">
@@ -151,6 +163,39 @@
             <p>Sections covered: Math and Reading &amp; Writing.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+
+    <!-- YOUR WEEK -->
+    <section class="dark week-section">
+      <div class="container week-grid">
+        <div class="week-intro">
+          <span class="eyebrow eyebrow-lime">How it works</span>
+          <h2 class="h2">Your week with <em>Upscore.</em></h2>
+          <p class="muted">Small steps, every day. That's how scores climb. Here's the rhythm most students follow.</p>
+          <a class="btn btn-lime btn-lg magnetic" href="/signup.html" data-auth-cta>Start your week <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <ol class="stack">
+          <li class="stack-card" style="--i:0">
+            <span class="stack-day">Mon – Fri</span>
+            <h3>Watch one Short a day</h3>
+            <p>One SAT trick in under a minute. Five tricks by Friday, without opening a textbook.</p>
+            <span class="stack-ico" aria-hidden="true">▶</span>
+          </li>
+          <li class="stack-card" style="--i:1">
+            <span class="stack-day">Any day</span>
+            <h3>Practice with explanations</h3>
+            <p>Answer real Digital SAT style questions. Your account remembers what you got right, so you can see your accuracy climb.</p>
+            <span class="stack-ico" aria-hidden="true">✓</span>
+          </li>
+          <li class="stack-card" style="--i:2">
+            <span class="stack-day" data-class-day>Every week</span>
+            <h3>Join the live class</h3>
+            <p>One hour, live, free. Learn the week's strategy and ask anything in the chat.</p>
+            <span class="stack-ico" aria-hidden="true">●</span>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -211,6 +256,35 @@
       </div>
     </section>
 
+
+    <!-- ACCOUNT CTA -->
+    <section class="paper account-cta">
+      <div class="container account-grid">
+        <div class="reveal">
+          <span class="eyebrow">Free account</span>
+          <h2 class="h2">Watch your score <em>climb.</em></h2>
+          <p class="account-copy">Create a free account to save every practice answer, track your accuracy in Math and Reading &amp; Writing, and set a target score to aim for.</p>
+          <div class="btn-row">
+            <a class="btn btn-dark btn-lg" href="/signup.html" data-auth-cta>Create free account <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="/login.html" data-auth-link>Log in</a>
+          </div>
+        </div>
+        <div class="dash-mock reveal" aria-hidden="true">
+          <div class="dm-head"><span class="dm-avatar">A</span><div><b>Hi, Alex</b><small>Target 1450</small></div><span class="dm-chip">Example</span></div>
+          <div class="dm-stats">
+            <div><small>Answered</small><b data-count="48">0</b></div>
+            <div><small>Accuracy</small><b><span data-count="83">0</span>%</b></div>
+            <div><small>Correct</small><b data-count="40">0</b></div>
+          </div>
+          <div class="dm-bars">
+            <div><span>Math</span><i style="--w:88%"></i></div>
+            <div><span>Reading &amp; Writing</span><i style="--w:76%"></i></div>
+          </div>
+          <div class="dm-spark"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 60 L30 55 L60 58 L90 44 L120 46 L150 34 L180 36 L210 24 L240 20 L270 12 L300 8" /></svg></div>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="paper" id="faq">
       <div class="container faq-grid">
@@ -224,8 +298,8 @@
             <p>Yes. The live class, the Shorts and the practice questions are all free. There is nothing to buy and no payment details to enter.</p>
           </details>
           <details>
-            <summary>Do I need to sign up?</summary>
-            <p>No account needed. Open the class link at class time and you're in. Practice questions work right here on the site.</p>
+            <summary>Do I need an account?</summary>
+            <p>No. The class, Shorts and practice all work without one. A free account just saves your practice answers so you can track your progress over time.</p>
           </details>
           <details>
             <summary>Is this for the new Digital SAT?</summary>
