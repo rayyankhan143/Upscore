@@ -1,6 +1,7 @@
 // Upscore Worker: serves the website from public/ and a small accounts API.
 // The database is Cloudflare D1, connected in wrangler.jsonc as "DB".
-// Tables are created automatically the first time the API is used.
+// Tables are created automatically the first time the API is used. They start with "up_"
+// so they can safely share a database with another project.
 //
 //   POST /api/signup            {name, email, password}  -> create account and log in
 //   POST /api/login             {email, password}        -> log in
@@ -24,7 +25,7 @@ const SESSION_DAYS = 30;
 const PBKDF2_ITERATIONS = 100000; // the most Cloudflare Workers allows
 
 const SETUP = [
-  `CREATE TABLE IF NOT EXISTS users (
+  `CREATE TABLE IF NOT EXISTS up_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
@@ -35,13 +36,13 @@ const SETUP = [
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     last_login_at TEXT
   )`,
-  `CREATE TABLE IF NOT EXISTS sessions (
+  `CREATE TABLE IF NOT EXISTS up_sessions (
     token_hash TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL,
     expires_at TEXT NOT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`,
-  `CREATE TABLE IF NOT EXISTS progress (
+  `CREATE TABLE IF NOT EXISTS up_progress (
     user_id INTEGER NOT NULL,
     question_key TEXT NOT NULL,
     section TEXT NOT NULL,
@@ -112,12 +113,12 @@ async function startSession(env, userId) {
   const token = randomHex(32);
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(
+    env.DB.prepare("INSERT INTO up_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(
       await sha256(token),
       userId,
       expires
     ),
-    env.DB.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(userId),
+    env.DB.prepare("UPDATE up_users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(userId),
   ]);
   return sessionCookie(token, SESSION_DAYS * 86400);
 }
@@ -127,7 +128,7 @@ async function currentUser(request, env) {
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
     `SELECT u.id, u.name, u.email, u.role, u.target_score, u.created_at
-       FROM sessions s JOIN users u ON u.id = s.user_id
+       FROM up_sessions s JOIN up_users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ?`
   )
     .bind(await sha256(token), new Date().toISOString())
@@ -152,7 +153,7 @@ const pwError = (p) => (p.length < 8 || p.length > 200 ? "Your password needs at
 
 async function stats(env, userId) {
   const rows = await env.DB.prepare(
-    "SELECT section, COUNT(*) AS answered, SUM(correct) AS correct FROM progress WHERE user_id = ? GROUP BY section"
+    "SELECT section, COUNT(*) AS answered, SUM(correct) AS correct FROM up_progress WHERE user_id = ? GROUP BY section"
   )
     .bind(userId)
     .all();
@@ -164,7 +165,7 @@ async function stats(env, userId) {
     out.answered += r.answered;
     out.correct += r.correct || 0;
   }
-  const keys = await env.DB.prepare("SELECT question_key, correct FROM progress WHERE user_id = ?").bind(userId).all();
+  const keys = await env.DB.prepare("SELECT question_key, correct FROM up_progress WHERE user_id = ?").bind(userId).all();
   for (const k of keys.results) out.keys[k.question_key] = k.correct === 1;
   return out;
 }
@@ -181,7 +182,7 @@ async function signup(request, env) {
   if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
   if (pwError(password)) return json({ error: pwError(password) }, 400);
 
-  const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  const exists = await env.DB.prepare("SELECT id FROM up_users WHERE email = ?").bind(email).first();
   if (exists) return json({ error: "An account with this email already exists. Try logging in." }, 409);
 
   const salt = randomHex(16);
@@ -190,7 +191,7 @@ async function signup(request, env) {
   let result;
   try {
     result = await env.DB.prepare(
-      "INSERT INTO users (name, email, password_hash, password_salt, role, target_score) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT INTO up_users (name, email, password_hash, password_salt, role, target_score) VALUES (?, ?, ?, ?, ?, ?)"
     )
       .bind(name, email, hash, salt, role, target)
       .run();
@@ -199,7 +200,7 @@ async function signup(request, env) {
   }
   const id = result.meta.last_row_id;
   const cookie = await startSession(env, id);
-  const user = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+  const user = await env.DB.prepare("SELECT * FROM up_users WHERE id = ?").bind(id).first();
   return json({ user: publicUser(user) }, 201, { "set-cookie": cookie });
 }
 
@@ -210,7 +211,7 @@ async function login(request, env) {
   const wrong = json({ error: "That email and password don’t match. Please try again." }, 401);
   if (!email || !password || password.length > 200) return wrong;
 
-  const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+  const user = await env.DB.prepare("SELECT * FROM up_users WHERE email = ?").bind(email).first();
   if (!user) {
     await hashPassword(password, randomHex(16)); // same timing whether or not the email exists
     return wrong;
@@ -218,7 +219,7 @@ async function login(request, env) {
   if (!safeEqual(await hashPassword(password, user.password_salt), user.password_hash)) return wrong;
 
   if (user.role !== "admin" && (await isAdminEmail(email, env))) {
-    await env.DB.prepare("UPDATE users SET role = 'admin' WHERE id = ?").bind(user.id).run();
+    await env.DB.prepare("UPDATE up_users SET role = 'admin' WHERE id = ?").bind(user.id).run();
     user.role = "admin";
   }
   const cookie = await startSession(env, user.id);
@@ -228,7 +229,7 @@ async function login(request, env) {
 async function logout(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (token && /^[0-9a-f]{64}$/.test(token)) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+    await env.DB.prepare("DELETE FROM up_sessions WHERE token_hash = ?").bind(await sha256(token)).run();
   }
   return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
 }
@@ -246,12 +247,12 @@ async function changePassword(request, env) {
   const current = String(body?.current ?? "");
   const password = String(body?.password ?? "");
   if (pwError(password)) return json({ error: "Your new password needs at least 8 characters." }, 400);
-  const row = await env.DB.prepare("SELECT password_hash, password_salt FROM users WHERE id = ?").bind(user.id).first();
+  const row = await env.DB.prepare("SELECT password_hash, password_salt FROM up_users WHERE id = ?").bind(user.id).first();
   if (!safeEqual(await hashPassword(current, row.password_salt), row.password_hash)) {
     return json({ error: "Your current password isn’t right." }, 401);
   }
   const salt = randomHex(16);
-  await env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?")
+  await env.DB.prepare("UPDATE up_users SET password_hash = ?, password_salt = ? WHERE id = ?")
     .bind(await hashPassword(password, salt), salt, user.id)
     .run();
   return json({ ok: true });
@@ -266,7 +267,7 @@ async function saveProgress(request, env) {
   const correct = body?.correct ? 1 : 0;
   if (!key) return json({ error: "Missing question." }, 400);
   await env.DB.prepare(
-    `INSERT INTO progress (user_id, question_key, section, correct) VALUES (?, ?, ?, ?)
+    `INSERT INTO up_progress (user_id, question_key, section, correct) VALUES (?, ?, ?, ?)
      ON CONFLICT(user_id, question_key) DO UPDATE SET correct = excluded.correct, answered_at = CURRENT_TIMESTAMP`
   )
     .bind(user.id, key, section, correct)
@@ -287,17 +288,17 @@ async function adminStats(request, env) {
   const now = new Date().toISOString();
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().replace("T", " ").slice(0, 19);
   const [users, newThisWeek, active, answers, recent] = await env.DB.batch([
-    env.DB.prepare("SELECT COUNT(*) AS n FROM users"),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?").bind(weekAgo),
-    env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE expires_at > ?").bind(now),
-    env.DB.prepare("SELECT COUNT(*) AS n, SUM(correct) AS c FROM progress"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_users"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_users WHERE created_at >= ?").bind(weekAgo),
+    env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM up_sessions WHERE expires_at > ?").bind(now),
+    env.DB.prepare("SELECT COUNT(*) AS n, SUM(correct) AS c FROM up_progress"),
     env.DB.prepare(
       `SELECT u.id, u.name, u.email, u.role, u.target_score, u.created_at, u.last_login_at,
-              (SELECT COUNT(*) FROM progress p WHERE p.user_id = u.id) AS answered
-         FROM users u ORDER BY u.id DESC LIMIT 100`
+              (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id) AS answered
+         FROM up_users u ORDER BY u.id DESC LIMIT 100`
     ),
   ]);
-  await env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now).run();
+  await env.DB.prepare("DELETE FROM up_sessions WHERE expires_at <= ?").bind(now).run();
   return json({
     totals: {
       users: users.results[0].n,
@@ -318,7 +319,7 @@ async function adminRole(request, env) {
   const role = body?.role === "admin" ? "admin" : "user";
   if (!id) return json({ error: "Missing account." }, 400);
   if (id === admin.id && role !== "admin") return json({ error: "You can’t remove your own admin access." }, 400);
-  await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(role, id).run();
+  await env.DB.prepare("UPDATE up_users SET role = ? WHERE id = ?").bind(role, id).run();
   return json({ ok: true });
 }
 
@@ -332,12 +333,12 @@ async function adminResetPassword(request, env) {
   if (pwError(password)) return json({ error: pwError(password) }, 400);
   const salt = randomHex(16);
   await env.DB.batch([
-    env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(
+    env.DB.prepare("UPDATE up_users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(
       await hashPassword(password, salt),
       salt,
       id
     ),
-    env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM up_sessions WHERE user_id = ?").bind(id),
   ]);
   return json({ ok: true });
 }
