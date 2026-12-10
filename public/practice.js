@@ -86,7 +86,7 @@
           p.innerHTML = "Signed in. Your answers are <b>saved to your account</b>.";
           var a = document.createElement("a");
           a.className = "btn btn-lime btn-sm";
-          a.href = "/account.html";
+          a.href = "/dashboard";
           a.textContent = "See my progress →";
           banner.appendChild(p);
           banner.appendChild(a);

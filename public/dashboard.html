@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Upscore</title>
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header app-header" id="top">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/dashboard" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" aria-current="page">Home</a></li>
+        <li><a href="/practice">Practice</a></li>
+        <li><a href="/dashboard#class">Live class</a></li>
+        <li><a href="/account">Account</a></li>
+      </ul>
+      <a class="nav-account signed-in" href="/account" data-auth-link aria-label="Your account"><span class="avatar">&nbsp;</span><span class="nav-name"></span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/dashboard">Home</a>
+      <a href="/practice">Practice</a>
+      <a href="/dashboard#class">Live class</a>
+      <a href="/account">Account</a>
+      <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dash-hero">
+      <div class="container">
+        <p class="dash-date" id="today">&nbsp;</p>
+        <h1 class="dash-hello"><span id="greet">Hello</span><span id="first-name"></span><em>.</em></h1>
+        <p class="dash-mood" id="mood">Getting your day ready…</p>
+        <div class="dash-chips" id="chips"></div>
+      </div>
+    </section>
+
+    <section class="dash-body">
+      <div class="container dash-grid">
+        <div class="dash-col">
+          <article class="panel plan" aria-labelledby="plan-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="plan-title">Today's plan</h2>
+                <p class="panel-sub" id="plan-sub">Three small things. That's all it takes.</p>
+              </div>
+              <div class="plan-ring" aria-hidden="true">
+                <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="t"/><circle cx="22" cy="22" r="18" class="f" id="plan-ring"/></svg>
+                <b id="plan-count">0/3</b>
+              </div>
+            </div>
+            <ul class="plan-list">
+              <li id="task-q"><span class="tick" aria-hidden="true"></span><div><b>Answer today's question</b><small>It's waiting for you just below.</small></div><a class="mini-link" href="#qotd">Go</a></li>
+              <li id="task-short"><button class="tick" type="button" aria-label="Mark today's Short as watched" aria-pressed="false"></button><div><b>Watch one 60-second Short</b><small>Learn one trick while your tea cools.</small></div><a class="mini-link" data-yt href="https://www.youtube.com/" target="_blank" rel="noopener">Watch</a></li>
+              <li id="task-class"><span class="tick" aria-hidden="true"></span><div><b>Save a spot in the live class</b><small id="task-class-when">Every week, free.</small></div><a class="mini-link" href="#class">See</a></li>
+            </ul>
+          </article>
+          <article class="panel progress-panel" aria-labelledby="prog-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="prog-title">How you're doing</h2>
+                <p class="panel-sub" id="prog-sub">Every answer counts, right or wrong.</p>
+              </div>
+            </div>
+            <div class="prog-top">
+              <div class="acc-ring light">
+                <svg viewBox="0 0 200 200"><circle class="t" cx="100" cy="100" r="84"/><circle class="f" id="acc-ring" cx="100" cy="100" r="84"/></svg>
+                <b><span id="acc">0</span><small>% right</small></b>
+              </div>
+              <dl class="prog-facts">
+                <div><dt>Answered</dt><dd id="answered">0</dd></div>
+                <div><dt>Day streak</dt><dd id="streak">0</dd></div>
+                <div><dt>Days practiced</dt><dd id="days">0</dd></div>
+                <div><dt>Your goal</dt><dd id="goal">–</dd></div>
+              </dl>
+            </div>
+            <div class="sec-rows">
+              <div class="sec-row"><div class="sec-row-top"><b>Math</b><span id="math-label">Not started yet</span></div><i><b id="math-bar"></b></i><small id="math-note"></small></div>
+              <div class="sec-row"><div class="sec-row-top"><b>Reading &amp; Writing</b><span id="rw-label">Not started yet</span></div><i><b id="rw-bar"></b></i><small id="rw-note"></small></div>
+            </div>
+          </article>
+          <article class="panel recent" aria-labelledby="recent-title">
+            <div class="panel-head"><div><h2 id="recent-title">Recently</h2><p class="panel-sub">Your last few answers.</p></div></div>
+            <ul class="recent-list" id="recent-list"><li class="empty">Nothing yet. Your first answer will show up here.</li></ul>
+          </article>
+        </div>
+        <div class="dash-col">
+          <article class="panel qotd" id="qotd" aria-labelledby="qotd-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="qotd-title">Question of the day</h2>
+                <p class="panel-sub" id="qotd-sub">Take your time. There's an explanation either way.</p>
+              </div>
+            </div>
+            <div id="qotd-box"><p class="empty">Loading a question…</p></div>
+            <div class="qotd-after" id="qotd-after" hidden>
+              <p id="qotd-msg"></p>
+              <div class="btn-row">
+                <button class="btn btn-dark btn-sm" type="button" id="qotd-next">Another one</button>
+                <a class="btn btn-ghost btn-sm" href="/practice">All practice questions</a>
+              </div>
+            </div>
+          </article>
+          <article class="panel class-panel" id="class" aria-labelledby="class-title">
+            <span class="eyebrow eyebrow-lime"><span class="live-dot" aria-hidden="true"></span> Live class</span>
+            <h2 id="class-title"><span id="class-when">Every week</span></h2>
+            <p class="class-time"><span id="class-time">Time coming soon</span> · <span id="class-length">1 hour</span> · free</p>
+            <p class="muted" id="class-note">Bring a question you're stuck on. We'll work through it together.</p>
+            <div class="btn-row">
+              <a class="btn btn-lime" id="class-join" href="#class">Join the live class <span class="arrow" aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" id="class-remind" href="#class">Get a reminder</a>
+            </div>
+            <p class="small-note" id="class-join-note">The class link will appear here before the class starts.</p>
+          </article>
+          <article class="panel tip" aria-labelledby="tip-title">
+            <span class="tip-mark" aria-hidden="true">“</span>
+            <h2 id="tip-title" class="tip-title">A tip for today</h2>
+            <p class="tip-text" id="tip-text"></p>
+            <button class="mini-link" type="button" id="tip-next">Another tip</button>
+          </article>
+        </div>
+
+
+
+
+
+
+      </div>
+    </section>
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  </main>
+
+  <footer class="app-footer container">
+    <span>© <span id="year">2026</span> Upscore · Free SAT prep for everyone</span>
+    <a href="/?landing">About Upscore</a>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/questions.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

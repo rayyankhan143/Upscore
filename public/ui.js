@@ -225,12 +225,46 @@ window.Upscore.api = function (path, body) {
   });
 };
 window.Upscore.me = window.Upscore.api("/api/me").catch(function () { return { user: null }; });
+// Log out buttons (anywhere on the site)
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-logout]");
+  if (!b) return;
+  window.Upscore.api("/api/logout", {}).catch(function () {}).then(function () { location.href = "/"; });
+});
+
 window.Upscore.me.then(function (data) {
   var u = data && data.user;
   if (!u) return;
+  document.documentElement.classList.add("signed-in");
+  // Signed in: the menu becomes the student's own menu (no landing-page links).
+  if (!document.querySelector(".app-header")) {
+    var links = [["/dashboard", "Home"], ["/practice", "Practice"], ["/dashboard#class", "Live class"], ["/account", "Account"]];
+    var here = location.pathname.replace(/\.html$/, "");
+    var ul = document.querySelector(".nav-links");
+    if (ul) {
+      ul.innerHTML = "";
+      links.forEach(function (l) {
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.href = l[0]; a.textContent = l[1];
+        if (l[0] === here) a.setAttribute("aria-current", "page");
+        li.appendChild(a); ul.appendChild(li);
+      });
+    }
+    var mm = document.getElementById("mobile-menu");
+    if (mm) {
+      mm.innerHTML = "";
+      links.forEach(function (l) { var a = document.createElement("a"); a.href = l[0]; a.textContent = l[1]; mm.appendChild(a); });
+      var lo = document.createElement("button");
+      lo.className = "btn btn-ghost"; lo.type = "button"; lo.setAttribute("data-logout", ""); lo.textContent = "Log out";
+      mm.appendChild(lo);
+    }
+    document.querySelectorAll(".logo").forEach(function (a) { a.href = "/dashboard"; });
+    var cta = document.querySelector(".nav-cta");
+    if (cta) cta.remove();
+  }
   var first = String(u.name || "").split(" ")[0] || "Account";
   document.querySelectorAll("[data-auth-link]").forEach(function (a) {
-    a.href = "/account.html";
+    a.href = a.classList.contains("nav-account") ? "/account" : "/dashboard";
     a.textContent = "";
     if (a.classList.contains("nav-account")) {
       a.classList.add("signed-in");
@@ -244,13 +278,13 @@ window.Upscore.me.then(function (data) {
       a.appendChild(nm);
       a.setAttribute("aria-label", "Your account");
     } else {
-      a.textContent = "Your account";
+      a.textContent = "Your dashboard";
     }
   });
   document.querySelectorAll("[data-auth-cta]").forEach(function (a) {
-    a.href = "/practice.html";
+    a.href = "/dashboard";
     var arrow = a.querySelector(".arrow");
-    a.textContent = a.classList.contains("nav-cta") ? "Practice " : "Keep practicing ";
+    a.textContent = "Go to my dashboard ";
     if (arrow) a.appendChild(arrow);
   });
 });

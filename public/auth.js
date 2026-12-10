@@ -15,7 +15,7 @@
   }
   function nextUrl() {
     var n = new URLSearchParams(location.search).get("next");
-    return n && /^\/[a-z0-9\-\/.#]*$/i.test(n) ? n : "/account.html";
+    return n && /^\/[a-z0-9\-\/.#]*$/i.test(n) ? n : "/dashboard";
   }
   function niceDate(s) {
     if (!s) return "–";
@@ -89,39 +89,20 @@
 
   function requireUser(cb) {
     window.Upscore.me.then(function (d) {
-      if (!d || !d.user) { location.replace("/login.html?next=" + encodeURIComponent(location.pathname)); return; }
+      if (!d || !d.user) { location.replace("/login?next=" + encodeURIComponent(location.pathname)); return; }
       cb(d);
     });
   }
 
   // ---------- Account ----------
-  if ($("hello")) {
+  if ($("pw-form")) {
     requireUser(function (d) {
-      var u = d.user, s = d.stats || { answered: 0, correct: 0, math: { answered: 0, correct: 0 }, rw: { answered: 0, correct: 0 } };
-      var first = String(u.name).split(" ")[0];
-      $("hello").textContent = "Hi, " + first;
-      var dot = document.createElement("em"); dot.textContent = "."; $("hello").appendChild(dot);
-      $("hello-sub").textContent = s.answered
-        ? "You've answered " + s.answered + " question" + (s.answered === 1 ? "" : "s") + ". Keep it up."
-        : "Answer your first practice question to start tracking progress.";
-      var acc = s.answered ? Math.round((s.correct / s.answered) * 100) : 0;
-      $("acc").textContent = acc;
-      $("answered").textContent = s.answered;
-      $("target-score").textContent = u.target_score || "–";
-      setTimeout(function () { $("acc-ring").style.strokeDashoffset = 528 - (528 * acc) / 100; }, 150);
-      ["math", "rw"].forEach(function (k) {
-        var x = s[k] || { answered: 0, correct: 0 };
-        $(k + "-label").textContent = x.correct + " / " + x.answered + " correct";
-        setTimeout(function () { $(k + "-bar").style.width = (x.answered ? (x.correct / x.answered) * 100 : 0) + "%"; }, 200);
-      });
+      var u = d.user;
       $("d-name").textContent = u.name;
       $("d-email").textContent = u.email;
+      $("d-goal").textContent = u.target_score || "Not set";
       $("d-since").textContent = niceDate(u.created_at);
       if (u.role === "admin") $("admin-link").hidden = false;
-    });
-
-    $("logout").addEventListener("click", function () {
-      api("/api/logout", {}).finally(function () { location.href = "/"; });
     });
 
     var pwf = $("pw-form");
@@ -179,7 +160,7 @@
           body.appendChild(tr);
         });
       }).catch(function (x) {
-        if (x.status === 401) location.replace("/login.html?next=/admin.html");
+        if (x.status === 401) location.replace("/login?next=/admin");
         else { $("admin-sub").textContent = x.message; $("user-rows").innerHTML = ""; }
       });
     };

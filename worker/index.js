@@ -165,8 +165,34 @@ async function stats(env, userId) {
     out.answered += r.answered;
     out.correct += r.correct || 0;
   }
-  const keys = await env.DB.prepare("SELECT question_key, correct FROM up_progress WHERE user_id = ?").bind(userId).all();
-  for (const k of keys.results) out.keys[k.question_key] = k.correct === 1;
+  const keys = await env.DB.prepare(
+    "SELECT question_key, section, correct, answered_at FROM up_progress WHERE user_id = ? ORDER BY answered_at DESC"
+  )
+    .bind(userId)
+    .all();
+  const days = new Set();
+  for (const k of keys.results) {
+    out.keys[k.question_key] = k.correct === 1;
+    days.add(String(k.answered_at).slice(0, 10));
+  }
+  out.recent = keys.results.slice(0, 6).map((k) => ({
+    key: k.question_key,
+    section: k.section,
+    correct: k.correct === 1,
+    at: k.answered_at,
+  }));
+  // Streak: days in a row (ending today or yesterday, UTC) with at least one answer.
+  let streak = 0;
+  const day = new Date();
+  const iso = (d) => d.toISOString().slice(0, 10);
+  if (!days.has(iso(day))) day.setUTCDate(day.getUTCDate() - 1);
+  while (days.has(iso(day))) {
+    streak++;
+    day.setUTCDate(day.getUTCDate() - 1);
+  }
+  out.streak = streak;
+  out.practiced_today = days.has(iso(new Date()));
+  out.days_practiced = days.size;
   return out;
 }
 
@@ -358,6 +384,21 @@ const ROUTES = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // The landing page is for visitors. Signed-in students go straight to their dashboard.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      if (env.DB && readCookie(request, SESSION_COOKIE) && !url.searchParams.has("landing")) {
+        try {
+          await ensureTables(env);
+          if (await currentUser(request, env)) {
+            return new Response(null, { status: 302, headers: { location: "/dashboard", "cache-control": "no-store" } });
+          }
+        } catch (err) {
+          console.error("Landing check failed", err);
+        }
+      }
+      return env.ASSETS.fetch(request);
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     const handler = ROUTES[`${request.method} ${url.pathname}`];
