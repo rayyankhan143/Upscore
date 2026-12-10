@@ -3,21 +3,30 @@
   var all = window.UPSCORE_QUESTIONS || [];
   var list = document.getElementById("questions");
   var scoreEl = document.getElementById("score");
-  var letters = ["A", "B", "C", "D"];
+  var bar = document.getElementById("progress");
   var answered = {};
   var filter = "all";
+  var signedIn = false;
+  var saved = {}; // answers saved in the student's account: key -> true/false
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    return e;
+  // A stable id for each question, made from its text (so reordering questions.js is fine).
+  function qKey(q) {
+    var str = (q.section || "") + "|" + (q.prompt || "");
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return "q" + (h >>> 0).toString(36);
+  }
+
+  function visibleCount() {
+    return all.filter(function (q) { return filter === "all" || q.section === filter; }).length;
   }
 
   function updateScore() {
     var keys = Object.keys(answered);
     var right = keys.filter(function (k) { return answered[k]; }).length;
-    scoreEl.textContent = keys.length ? "Score: " + right + " / " + keys.length : "";
+    scoreEl.textContent = keys.length ? right + " / " + keys.length + " correct" : "0 answered";
+    var total = visibleCount();
+    if (bar) bar.style.width = total ? (keys.length / total) * 100 + "%" : "0";
   }
 
   function render() {
@@ -26,50 +35,24 @@
     all.forEach(function (q, i) {
       if (filter !== "all" && q.section !== filter) return;
       n++;
-      var card = el("article", "q");
-      card.id = "q" + (i + 1);
-      var tags = el("div", "q-tags");
-      tags.appendChild(el("span", "tag", "Q" + n + " · " + (q.section === "math" ? "Math" : "Reading & Writing")));
-      if (q.topic) tags.appendChild(el("span", "tag", q.topic));
-      if (q.level) tags.appendChild(el("span", "tag level", q.level));
-      card.appendChild(tags);
-      if (q.passage) card.appendChild(el("p", "q-passage", q.passage));
-      card.appendChild(el("p", "q-prompt", q.prompt));
-
-      var ul = el("ul", "choices");
-      var buttons = [];
-      var fb = el("div", "feedback");
-      fb.hidden = true;
-      fb.setAttribute("aria-live", "polite");
-
-      q.choices.forEach(function (choice, c) {
-        var li = el("li");
-        var b = el("button", "choice");
-        b.type = "button";
-        b.appendChild(el("span", "letter", letters[c]));
-        b.appendChild(el("span", null, choice));
-        b.addEventListener("click", function () {
-          var correctIdx = letters.indexOf(q.answer);
-          var ok = c === correctIdx;
-          answered[i] = ok;
-          buttons.forEach(function (btn, k) {
-            btn.disabled = true;
-            if (k === correctIdx) btn.classList.add("correct");
-          });
-          if (!ok) b.classList.add("wrong");
-          fb.innerHTML = "";
-          fb.appendChild(el("strong", ok ? "good" : "bad", ok ? "Correct! ✅" : "Not quite. The answer is " + q.answer + "."));
-          fb.appendChild(el("p", null, q.explanation));
-          fb.hidden = false;
-          updateScore();
-        });
-        buttons.push(b);
-        li.appendChild(b);
-        ul.appendChild(li);
+      var key = qKey(q);
+      var card = window.UpscoreQuestion(q, "Q" + n, function (ok) {
+        answered[i] = ok;
+        updateScore();
+        if (signedIn) {
+          saved[key] = ok;
+          window.Upscore.api("/api/progress", { key: key, section: q.section, correct: ok }).catch(function () {});
+        }
       });
-
-      card.appendChild(ul);
-      card.appendChild(fb);
+      if (key in saved) {
+        var tags = card.querySelector(".q-tags");
+        var t = document.createElement("span");
+        t.className = "tag " + (saved[key] ? "done" : "missed");
+        t.textContent = saved[key] ? "✓ Got it before" : "Try again";
+        tags.appendChild(t);
+      }
+      card.id = "q" + (i + 1);
+      card.style.animationDelay = Math.min(n * 0.05, 0.4) + "s";
       list.appendChild(card);
     });
   }
@@ -87,11 +70,42 @@
   });
 
   render();
+  updateScore();
+
+  // Signed in? Save answers to the account. Not signed in? Invite them to.
+  var banner = document.getElementById("save-banner");
+  if (window.Upscore && window.Upscore.me) {
+    window.Upscore.me.then(function (data) {
+      if (data && data.user) {
+        signedIn = true;
+        saved = (data.stats && data.stats.keys) || {};
+        render();
+        if (banner) {
+          banner.innerHTML = "";
+          var p = document.createElement("p");
+          p.innerHTML = "Signed in. Your answers are <b>saved to your account</b>.";
+          var a = document.createElement("a");
+          a.className = "btn btn-lime btn-sm";
+          a.href = "/account.html";
+          a.textContent = "See my progress →";
+          banner.appendChild(p);
+          banner.appendChild(a);
+          banner.hidden = false;
+        }
+      } else if (banner) {
+        banner.hidden = false;
+      }
+    });
+  }
 
   var c = window.UPSCORE || {};
   if (c.youtubeChannel) {
     document.querySelectorAll("[data-yt]").forEach(function (a) {
       a.href = c.youtubeChannel + "?sub_confirmation=1";
+      a.target = "_blank";
+      a.rel = "noopener";
     });
   }
+  var year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
 })();

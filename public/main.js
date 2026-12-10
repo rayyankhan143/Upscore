@@ -10,6 +10,9 @@
   setText("class-day", c.classDay);
   setText("class-time", c.classTime);
   setText("class-length", c.classLength);
+  document.querySelectorAll("[data-class-day]").forEach(function (el) {
+    if (c.classDay) el.textContent = c.classDay;
+  });
 
   // Class join button
   var join = document.getElementById("class-join");
@@ -23,6 +26,7 @@
     } else {
       join.href = "#class";
       join.textContent = "Class link coming soon";
+      join.classList.remove("magnetic");
       join.setAttribute("aria-disabled", "true");
     }
   }
@@ -74,7 +78,7 @@
         card.href = yt;
         card.target = "_blank";
         card.rel = "noopener";
-        card.innerHTML = '<span class="play" aria-hidden="true">▶</span>';
+        card.innerHTML = '<span class="notch" aria-hidden="true"></span><span class="play" aria-hidden="true">▶</span>';
         var t = document.createElement("span");
         t.className = "short-title";
         t.textContent = s.title || "New Short";
@@ -86,6 +90,13 @@
       }
       grid.appendChild(card);
     });
+  }
+
+  // "Try one now" question on the homepage (first question in questions.js)
+  var tryBox = document.getElementById("try-question");
+  var qs = window.UPSCORE_QUESTIONS || [];
+  if (tryBox && qs.length && window.UpscoreQuestion) {
+    tryBox.appendChild(window.UpscoreQuestion(qs[0], "Sample"));
   }
 
   var year = document.getElementById("year");
