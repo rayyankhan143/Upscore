@@ -59,6 +59,8 @@
             <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
             <button class="chip" type="button" data-filter="math" aria-pressed="false">Math</button>
             <button class="chip" type="button" data-filter="rw" aria-pressed="false">Reading &amp; Writing</button>
+            <button class="chip" type="button" data-filter="new" aria-pressed="false" data-signed-in-only hidden>Not tried</button>
+            <button class="chip" type="button" data-filter="missed" aria-pressed="false" data-signed-in-only hidden>Retry missed</button>
           </div>
           <div class="score" aria-live="polite">
             <span id="score">0 answered</span>
@@ -67,7 +69,7 @@
         </div>
 
         <div class="save-banner" id="save-banner" hidden>
-          <p><b>Save your progress.</b> Create a free account to track your accuracy over time.</p>
+          <p><b>Save your progress.</b> Create a free account and every answer you give here is saved to it.</p>
           <a class="btn btn-lime btn-sm" href="/signup.html">Create free account →</a>
         </div>
 

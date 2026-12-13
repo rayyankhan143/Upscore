@@ -29,12 +29,7 @@
       localStorage.setItem(k, JSON.stringify(v));
     } catch (e) { return null; }
   }
-  function qKey(q) {
-    var str = (q.section || "") + "|" + (q.prompt || "");
-    var h = 5381;
-    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
-    return "q" + (h >>> 0).toString(36);
-  }
+  var qKey = window.Upscore.qKey;
   function ago(s) {
     var d = new Date(String(s).replace(" ", "T") + "Z");
     var mins = Math.round((Date.now() - d) / 60000);
@@ -83,6 +78,9 @@
   }
   if (cfg.reminderFormLink) {
     remind.href = cfg.reminderFormLink; remind.target = "_blank"; remind.rel = "noopener";
+  } else if (window.Upscore.calendar && window.Upscore.calendar()) {
+    remind.href = window.Upscore.calendar().google; remind.textContent = "Add to my calendar";
+    remind.target = "_blank"; remind.rel = "noopener";
   } else if (cfg.youtubeChannel) {
     remind.href = cfg.youtubeChannel + "?sub_confirmation=1"; remind.textContent = "Subscribe for reminders";
     remind.target = "_blank"; remind.rel = "noopener";
@@ -280,5 +278,13 @@
     if (!d || !d.user) { location.replace("/login?next=/dashboard"); return; }
     renderStats(d.user, d.stats || { answered: 0, correct: 0, keys: {}, recent: [], streak: 0 });
     showQuestion();
+  });
+  // Answers given before signing up (homepage quick check, practice page) were just saved: refresh.
+  document.addEventListener("upscore:synced", function () {
+    api("/api/me").then(function (d) {
+      if (!d.user) return;
+      renderStats(d.user, d.stats);
+      if (shown && d.stats && d.stats.keys && window.Upscore.qKey(shown) in d.stats.keys) showQuestion();
+    }).catch(function () {});
   });
 })();

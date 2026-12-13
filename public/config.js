@@ -8,9 +8,14 @@ window.UPSCORE = {
   classDay: "Every Sunday",                  // e.g. "Every Saturday"
   classTime: "5:00 PM (your local time)",    // e.g. "4:00 PM PKT / 7:00 AM EST"
   classLength: "1 hour",
+  // Optional: the time zone of classTime, e.g. "Asia/Karachi" or "America/New_York".
+  // The countdown and "Add to calendar" use it to show the right time for every student.
+  // Leave "" if classTime is meant as each student's own local time.
+  classTimeZone: "",
   // Paste your Google Meet or Zoom link here. Leave "" to show "link coming soon".
   classLink: "",
-  // Optional: a Google Form link where students leave their email for reminders.
+  // Optional: a Google Form link for class reminders. Leave "" to use Upscore's own
+  // reminder list instead (students type their email; you see the list at /admin).
   reminderFormLink: "",
 
   // Your YouTube channel link, e.g. "https://www.youtube.com/@upscore"

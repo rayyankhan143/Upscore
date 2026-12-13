@@ -10,15 +10,15 @@
   var saved = {}; // answers saved in the student's account: key -> true/false
 
   // A stable id for each question, made from its text (so reordering questions.js is fine).
-  function qKey(q) {
-    var str = (q.section || "") + "|" + (q.prompt || "");
-    var h = 5381;
-    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
-    return "q" + (h >>> 0).toString(36);
-  }
+  var qKey = window.Upscore.qKey;
 
+  function shows(q) {
+    if (filter === "missed") return saved[qKey(q)] === false;
+    if (filter === "new") return !(qKey(q) in saved);
+    return filter === "all" || q.section === filter;
+  }
   function visibleCount() {
-    return all.filter(function (q) { return filter === "all" || q.section === filter; }).length;
+    return all.filter(shows).length;
   }
 
   function updateScore() {
@@ -33,16 +33,15 @@
     list.innerHTML = "";
     var n = 0;
     all.forEach(function (q, i) {
-      if (filter !== "all" && q.section !== filter) return;
+      if (!shows(q)) return;
       n++;
       var key = qKey(q);
       var card = window.UpscoreQuestion(q, "Q" + n, function (ok) {
         answered[i] = ok;
         updateScore();
-        if (signedIn) {
-          saved[key] = ok;
-          window.Upscore.api("/api/progress", { key: key, section: q.section, correct: ok }).catch(function () {});
-        }
+        if (signedIn) saved[key] = ok;
+        // Saved to the account (or kept on this device until the student signs up).
+        window.Upscore.recordAnswer(q, ok);
       });
       if (key in saved) {
         var tags = card.querySelector(".q-tags");
@@ -55,6 +54,14 @@
       card.style.animationDelay = Math.min(n * 0.05, 0.4) + "s";
       list.appendChild(card);
     });
+    if (!n) {
+      var empty = document.createElement("div");
+      empty.className = "q q-empty";
+      empty.innerHTML = filter === "missed"
+        ? "<h3>Nothing to retry.</h3><p>You haven't missed any questions yet. Nice.</p>"
+        : "<h3>You've tried them all.</h3><p>New questions are added regularly. Try the ones you missed, or come to the live class.</p>";
+      list.appendChild(empty);
+    }
   }
 
   document.querySelectorAll("[data-filter]").forEach(function (chip) {
@@ -79,6 +86,7 @@
       if (data && data.user) {
         signedIn = true;
         saved = (data.stats && data.stats.keys) || {};
+        document.querySelectorAll("[data-signed-in-only]").forEach(function (c) { c.hidden = false; });
         render();
         if (banner) {
           banner.innerHTML = "";

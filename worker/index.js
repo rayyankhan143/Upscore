@@ -9,7 +9,13 @@
 //   GET  /api/me                                         -> who is logged in (or null) + practice stats
 //   POST /api/password          {current, password}      -> change your password
 //   POST /api/progress          {key, section, correct}  -> save a practice answer (logged in)
+//   POST /api/profile           {name, target_score}     -> update your name / goal score (logged in)
+//   POST /api/account/delete    {password}               -> delete your account and its data (logged in)
+//   POST /api/remind            {email, name}            -> join the live-class reminder list
+//   POST /api/ask               {question, name, section} -> send a question to answer in the live class
 //   GET  /api/admin/stats                                -> numbers + latest accounts (admins only)
+//   GET  /api/admin/inbox                                -> sent-in questions + reminder list (admins only)
+//   POST /api/admin/ask         {id, status}             -> mark a sent-in question done / new / deleted (admins only)
 //   POST /api/admin/role        {id, role}               -> make someone admin / user (admins only)
 //   POST /api/admin/password    {id, password}           -> set a new password for someone (admins only)
 //
@@ -49,6 +55,23 @@ const SETUP = [
     correct INTEGER NOT NULL,
     answered_at TEXT DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, question_key)
+  )`,
+  `CREATE TABLE IF NOT EXISTS up_reminders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    ip_hash TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS up_asks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    section TEXT,
+    question TEXT NOT NULL,
+    user_id INTEGER,
+    status TEXT NOT NULL DEFAULT 'new',
+    ip_hash TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`,
 ];
 
@@ -301,6 +324,78 @@ async function saveProgress(request, env) {
   return json({ ok: true });
 }
 
+async function updateProfile(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "Please log in." }, 401);
+  const body = await readJson(request);
+  const name = String(body?.name ?? "").trim();
+  let target = parseInt(body?.target_score, 10);
+  if (!(target >= 400 && target <= 1600)) target = null;
+  if (!name || name.length > 100) return json({ error: "Please enter your name (up to 100 letters)." }, 400);
+  await env.DB.prepare("UPDATE up_users SET name = ?, target_score = ? WHERE id = ?").bind(name, target, user.id).run();
+  return json({ user: publicUser({ ...user, name, target_score: target }) });
+}
+
+async function deleteAccount(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "Please log in." }, 401);
+  const body = await readJson(request);
+  const password = String(body?.password ?? "");
+  const row = await env.DB.prepare("SELECT password_hash, password_salt FROM up_users WHERE id = ?").bind(user.id).first();
+  if (!password || !safeEqual(await hashPassword(password, row.password_salt), row.password_hash)) {
+    return json({ error: "That password isn’t right." }, 401);
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM up_progress WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("DELETE FROM up_sessions WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("UPDATE up_asks SET user_id = NULL WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("DELETE FROM up_users WHERE id = ?").bind(user.id),
+  ]);
+  return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
+}
+
+// A fingerprint of the visitor's IP address (never the address itself), used to stop spam.
+const ipHash = async (request) => (await sha256("up-ip:" + (request.headers.get("cf-connecting-ip") || "local"))).slice(0, 32);
+
+async function tooMany(env, table, hash, limit) {
+  const since = new Date(Date.now() - 3600e3).toISOString().replace("T", " ").slice(0, 19);
+  const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ip_hash = ? AND created_at >= ?`).bind(hash, since).first();
+  return row.n >= limit;
+}
+
+async function remind(request, env) {
+  const body = await readJson(request);
+  if (body?.website) return json({ ok: true }); // a hidden field only bots fill in
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const name = String(body?.name ?? "").trim().slice(0, 100) || null;
+  if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
+  const hash = await ipHash(request);
+  if (await tooMany(env, "up_reminders", hash, 10)) return json({ error: "Too many tries. Please wait a bit and try again." }, 429);
+  await env.DB.prepare(
+    "INSERT INTO up_reminders (email, name, ip_hash) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = COALESCE(excluded.name, up_reminders.name)"
+  )
+    .bind(email, name, hash)
+    .run();
+  return json({ ok: true });
+}
+
+async function ask(request, env) {
+  const body = await readJson(request);
+  if (body?.website) return json({ ok: true });
+  const question = String(body?.question ?? "").trim();
+  const name = String(body?.name ?? "").trim().slice(0, 100) || null;
+  const section = ["math", "rw"].includes(body?.section) ? body.section : null;
+  if (question.length < 10) return json({ error: "Tell us a little more about the question (at least 10 characters)." }, 400);
+  if (question.length > 2000) return json({ error: "That’s a long one! Please keep it under 2,000 characters." }, 400);
+  const hash = await ipHash(request);
+  if (await tooMany(env, "up_asks", hash, 8)) return json({ error: "Too many questions in a row. Please wait a bit and try again." }, 429);
+  const user = await currentUser(request, env);
+  await env.DB.prepare("INSERT INTO up_asks (name, section, question, user_id, ip_hash) VALUES (?, ?, ?, ?, ?)")
+    .bind(name || (user ? user.name : null), section, question, user ? user.id : null, hash)
+    .run();
+  return json({ ok: true }, 201);
+}
+
 async function requireAdmin(request, env) {
   const user = await currentUser(request, env);
   if (!user) return [null, json({ error: "Please log in." }, 401)];
@@ -313,7 +408,7 @@ async function adminStats(request, env) {
   if (denied) return denied;
   const now = new Date().toISOString();
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().replace("T", " ").slice(0, 19);
-  const [users, newThisWeek, active, answers, recent] = await env.DB.batch([
+  const [users, newThisWeek, active, answers, recent, asks, reminders] = await env.DB.batch([
     env.DB.prepare("SELECT COUNT(*) AS n FROM up_users"),
     env.DB.prepare("SELECT COUNT(*) AS n FROM up_users WHERE created_at >= ?").bind(weekAgo),
     env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM up_sessions WHERE expires_at > ?").bind(now),
@@ -323,6 +418,8 @@ async function adminStats(request, env) {
               (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id) AS answered
          FROM up_users u ORDER BY u.id DESC LIMIT 100`
     ),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_asks WHERE status = 'new'"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_reminders"),
   ]);
   await env.DB.prepare("DELETE FROM up_sessions WHERE expires_at <= ?").bind(now).run();
   return json({
@@ -332,6 +429,8 @@ async function adminStats(request, env) {
       logged_in: active.results[0].n,
       answers: answers.results[0].n,
       correct: answers.results[0].c || 0,
+      new_questions: asks.results[0].n,
+      reminders: reminders.results[0].n,
     },
     users: recent.results,
   });
@@ -369,6 +468,30 @@ async function adminResetPassword(request, env) {
   return json({ ok: true });
 }
 
+async function adminInbox(request, env) {
+  const [, denied] = await requireAdmin(request, env);
+  if (denied) return denied;
+  const [asks, reminders] = await env.DB.batch([
+    env.DB.prepare("SELECT id, name, section, question, status, created_at FROM up_asks ORDER BY status = 'done', id DESC LIMIT 200"),
+    env.DB.prepare("SELECT id, email, name, created_at FROM up_reminders ORDER BY id DESC"),
+  ]);
+  return json({ asks: asks.results, reminders: reminders.results });
+}
+
+async function adminAsk(request, env) {
+  const [, denied] = await requireAdmin(request, env);
+  if (denied) return denied;
+  const body = await readJson(request);
+  const id = parseInt(body?.id, 10);
+  if (!id) return json({ error: "Missing question." }, 400);
+  if (body?.status === "deleted") {
+    await env.DB.prepare("DELETE FROM up_asks WHERE id = ?").bind(id).run();
+  } else {
+    await env.DB.prepare("UPDATE up_asks SET status = ? WHERE id = ?").bind(body?.status === "done" ? "done" : "new", id).run();
+  }
+  return json({ ok: true });
+}
+
 const ROUTES = {
   "POST /api/signup": signup,
   "POST /api/login": login,
@@ -376,9 +499,15 @@ const ROUTES = {
   "GET /api/me": me,
   "POST /api/password": changePassword,
   "POST /api/progress": saveProgress,
+  "POST /api/profile": updateProfile,
+  "POST /api/account/delete": deleteAccount,
+  "POST /api/remind": remind,
+  "POST /api/ask": ask,
   "GET /api/admin/stats": adminStats,
   "POST /api/admin/role": adminRole,
   "POST /api/admin/password": adminResetPassword,
+  "GET /api/admin/inbox": adminInbox,
+  "POST /api/admin/ask": adminAsk,
 };
 
 export default {

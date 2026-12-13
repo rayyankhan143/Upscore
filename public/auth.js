@@ -96,13 +96,48 @@
 
   // ---------- Account ----------
   if ($("pw-form")) {
+    var pRange = $("p-target"), pNum = $("p-target-num");
+    pRange.addEventListener("input", function () { pNum.textContent = pRange.value; });
     requireUser(function (d) {
       var u = d.user;
-      $("d-name").textContent = u.name;
+      $("p-name").value = u.name;
+      if (u.target_score) { pRange.value = u.target_score; pNum.textContent = u.target_score; }
       $("d-email").textContent = u.email;
-      $("d-goal").textContent = u.target_score || "Not set";
       $("d-since").textContent = niceDate(u.created_at);
       if (u.role === "admin") $("admin-link").hidden = false;
+    });
+
+    var pf = $("profile-form");
+    pf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = $("profile-error"), ok = $("profile-ok"), btn = pf.querySelector("[type=submit]");
+      ok.classList.remove("show");
+      var name = $("p-name").value.trim();
+      if (!name) return showError(err, "Please enter your name.");
+      err.classList.remove("show");
+      busy(btn, true);
+      api("/api/profile", { name: name, target_score: pRange.value })
+        .then(function (r) {
+          ok.classList.add("show");
+          var first = String(r.user.name).split(" ")[0];
+          document.querySelectorAll(".nav-name").forEach(function (n) { n.textContent = first; });
+          document.querySelectorAll(".nav-account .avatar").forEach(function (a) { a.textContent = first.charAt(0).toUpperCase(); });
+        })
+        .catch(function (x) { showError(err, x.message); })
+        .finally(function () { busy(btn, false); });
+    });
+
+    var df = $("delete-form");
+    df.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = $("delete-error"), btn = df.querySelector("[type=submit]");
+      if (!$("del-pw").value) return showError(err, "Please type your password to confirm.");
+      if (!confirm("Delete your Upscore account and all your saved answers? This can't be undone.")) return;
+      err.classList.remove("show");
+      busy(btn, true);
+      api("/api/account/delete", { password: $("del-pw").value })
+        .then(function () { location.href = "/?landing"; })
+        .catch(function (x) { showError(err, x.message); busy(btn, false); });
     });
 
     var pwf = $("pw-form");
@@ -127,10 +162,13 @@
         var t = d.totals;
         $("t-users").textContent = t.users;
         $("t-new").textContent = t.new_this_week;
-        $("t-active").textContent = t.logged_in;
-        $("t-answers").textContent = t.answers;
+        $("t-asks").textContent = t.new_questions != null ? t.new_questions : "–";
+        $("t-reminders").textContent = t.reminders != null ? t.reminders : "–";
+        var badge = $("ask-badge");
+        badge.hidden = !t.new_questions; badge.textContent = t.new_questions || "";
         $("admin-sub").textContent = t.users + " account" + (t.users === 1 ? "" : "s") + " · " +
-          (t.answers ? Math.round((t.correct / t.answers) * 100) + "% of saved answers correct" : "no practice answers yet");
+          t.answers + " answer" + (t.answers === 1 ? "" : "s") + " saved · " + t.logged_in + " logged in now" +
+          (t.answers ? " · " + Math.round((t.correct / t.answers) * 100) + "% correct" : "");
         var body = $("user-rows");
         body.innerHTML = "";
         d.users.forEach(function (u) {
@@ -165,5 +203,64 @@
       });
     };
     load();
+
+    // Tabs: questions sent in / reminder list / students
+    document.querySelectorAll("[data-view]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = b.getAttribute("data-view");
+        document.querySelectorAll("[data-view]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== v; });
+      });
+    });
+
+    var emails = [];
+    var loadInbox = function () {
+      api("/api/admin/inbox").then(function (d) {
+        var list = $("ask-list");
+        list.innerHTML = "";
+        if (!d.asks.length) list.innerHTML = '<p class="empty">No questions yet. They appear here when students use “Send it in” on the homepage.</p>';
+        d.asks.forEach(function (a) {
+          var item = document.createElement("article");
+          item.className = "ask-item" + (a.status === "done" ? " done" : "");
+          var meta = document.createElement("div"); meta.className = "ask-meta";
+          var who = document.createElement("b"); who.textContent = a.name || "Anonymous";
+          var sec = document.createElement("span"); sec.className = "tag " + (a.section === "math" ? "sec-math" : a.section === "rw" ? "sec-rw" : "");
+          sec.textContent = a.section === "math" ? "Math" : a.section === "rw" ? "Reading & Writing" : "Not sure";
+          var when = document.createElement("span"); when.textContent = niceDate(a.created_at);
+          meta.appendChild(who); meta.appendChild(sec); meta.appendChild(when);
+          var txt = document.createElement("p"); txt.className = "ask-text"; txt.textContent = a.question;
+          var act = document.createElement("div"); act.className = "ask-actions";
+          var done = document.createElement("button"); done.type = "button"; done.className = "mini-btn";
+          done.textContent = a.status === "done" ? "Mark as new" : "✓ Mark done";
+          done.addEventListener("click", function () { api("/api/admin/ask", { id: a.id, status: a.status === "done" ? "new" : "done" }).then(function () { loadInbox(); load(); }); });
+          var del = document.createElement("button"); del.type = "button"; del.className = "mini-btn"; del.textContent = "Delete";
+          del.addEventListener("click", function () {
+            if (!confirm("Delete this question?")) return;
+            api("/api/admin/ask", { id: a.id, status: "deleted" }).then(function () { loadInbox(); load(); });
+          });
+          act.appendChild(done); act.appendChild(del);
+          item.appendChild(meta); item.appendChild(txt); item.appendChild(act);
+          list.appendChild(item);
+        });
+        var rows = $("reminder-rows");
+        rows.innerHTML = "";
+        emails = d.reminders.map(function (r) { return r.email; });
+        if (!d.reminders.length) rows.innerHTML = '<tr><td colspan="3" class="loading-block">Nobody yet. Students join from the live class section on the homepage.</td></tr>';
+        d.reminders.forEach(function (r) {
+          var tr = document.createElement("tr");
+          [r.email, r.name || "–", niceDate(r.created_at)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+          rows.appendChild(tr);
+        });
+      }).catch(function () {});
+    };
+    loadInbox();
+    $("copy-emails").addEventListener("click", function () {
+      var b = this, text = emails.join(", ");
+      if (!text) { b.textContent = "No emails yet"; return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        b.textContent = "Copied " + emails.length + " email" + (emails.length === 1 ? "" : "s");
+      }).catch(function () { prompt("Copy these emails:", text); });
+      setTimeout(function () { b.textContent = "Copy all emails"; }, 2500);
+    });
   }
 })();
