@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Upscore</title>
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header app-header" id="top">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/dashboard" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Home</a></li>
+        <li><a href="/practice">Practice</a></li>
+        <li><a href="/dashboard#class">Live class</a></li>
+        <li><a href="/account">Account</a></li>
+      </ul>
+      <a class="nav-account signed-in" href="/account" data-auth-link aria-label="Your account"><span class="avatar">&nbsp;</span><span class="nav-name"></span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/dashboard">Home</a>
+      <a href="/practice">Practice</a>
+      <a href="/dashboard#class">Live class</a>
+      <a href="/account">Account</a>
+      <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dash-hero">
+      <div class="container">
+        <p class="dash-date">Admin</p>
+        <h1 class="dash-hello">Upscore <em>dashboard.</em></h1>
+        <p class="dash-mood" id="admin-sub">Loading…</p>
+      </div>
+    </section>
+    <section class="dash-body">
+      <div class="container">
+        <div class="cards four" style="margin-bottom:1rem">
+          <div class="panel"><div class="stat-label">Students</div><div class="stat-num" id="t-users">–</div></div>
+          <div class="panel"><div class="stat-label">New this week</div><div class="stat-num" id="t-new">–</div></div>
+          <div class="panel"><div class="stat-label">New questions sent in</div><div class="stat-num" id="t-asks">–</div></div>
+          <div class="panel"><div class="stat-label">On the reminder list</div><div class="stat-num" id="t-reminders">–</div></div>
+        </div>
+        <div class="admin-tabs filters" role="group" aria-label="Show">
+          <button class="chip" type="button" data-view="asks" aria-pressed="true">Questions sent in <b id="ask-badge" hidden></b></button>
+          <button class="chip" type="button" data-view="reminders" aria-pressed="false">Reminder list</button>
+          <button class="chip" type="button" data-view="users" aria-pressed="false">Students</button>
+        </div>
+        <div data-pane="asks">
+          <p class="panel-sub" style="margin:0 0 1rem">Questions students sent from the homepage. Pick a few for the next live class, then mark them done.</p>
+          <div class="inbox" id="ask-list"><p class="loading-block">Loading…</p></div>
+        </div>
+        <div data-pane="reminders" hidden>
+          <div class="list-tools">
+            <p class="panel-sub" style="margin:0">Before each class, copy these emails and send the class link (put them in BCC so students can't see each other's emails).</p>
+            <button class="btn btn-dark btn-sm" type="button" id="copy-emails">Copy all emails</button>
+          </div>
+          <div class="table-wrap">
+            <table class="users">
+              <thead><tr><th>Email</th><th>Name</th><th>Joined the list</th></tr></thead>
+              <tbody id="reminder-rows"><tr><td colspan="3" class="loading-block">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-wrap" data-pane="users" hidden>
+          <table class="users">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Goal</th><th class="num">Answered</th><th>Joined</th><th>Last login</th><th></th></tr></thead>
+            <tbody id="user-rows"><tr><td colspan="8" class="loading-block">Loading accounts…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer container">
+    <span>© <span id="year">2026</span> Upscore · Free SAT prep for everyone</span>
+    <a href="/?landing">About Upscore</a>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

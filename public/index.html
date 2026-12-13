@@ -7,124 +7,564 @@
   <meta name="description" content="Upscore is free Digital SAT prep: a free weekly live class, quick YouTube Shorts, and practice questions with clear explanations.">
   <meta property="og:title" content="Upscore | Free Digital SAT Prep">
   <meta property="og:description" content="Free weekly live SAT class, quick tips on YouTube Shorts, and free practice questions.">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#0a0a0f">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="site-header">
-    <nav class="container nav" aria-label="Main">
-      <a class="logo" href="/"><img src="/favicon.svg" alt="">Upscore</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
       <ul class="nav-links">
+        <li><a href="#sat">The SAT</a></li>
         <li><a href="#class">Live class</a></li>
-        <li class="hide-sm"><a href="#shorts-section">Shorts</a></li>
+        <li><a href="#shorts-section">Shorts</a></li>
         <li><a href="/practice.html">Practice</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
     </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="#sat">The SAT</a>
+      <a href="#class">Live class</a>
+      <a href="#shorts-section">Shorts</a>
+      <a href="/practice.html">Practice</a>
+      <a href="#ask">Ask a question</a>
+      <a href="#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <span class="eyebrow">100% free Digital SAT prep</span>
-        <h1>Raise your SAT score <span class="hl">without paying a cent.</span></h1>
-        <p class="lead">Upscore gives you a free live class every week, quick tips on YouTube Shorts, and practice questions with step-by-step explanations. No sign-up fees, no catch.</p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="#class">Join the free weekly class</a>
-          <a class="btn btn-outline" href="/practice.html">Try practice questions</a>
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero dark">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="aurora"></div>
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="grid-lines"></div>
+        <div class="spotlight"></div>
+        <canvas class="glyphs"></canvas>
+      </div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <a class="pill reveal" href="#class" id="hero-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="hero-pill-text">Free live class · <span data-class-day>Every week</span></span>
+            <span class="pill-go" aria-hidden="true">→</span>
+          </a>
+          <h1 class="display reveal">
+            <span class="line"><span>Score <span class="squiggle">higher.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 40 4, 70 22, 110 12 S 180 4, 215 14 S 270 20, 296 8"/></svg></span></span></span>
+            <span class="line"><span><em>Pay</em> nothing.</span></span>
+          </h1>
+          <p class="lead reveal">Upscore is 100% free Digital SAT prep. A live class every week, one-minute strategy Shorts, and practice questions with step-by-step explanations. No fees, no catch.</p>
+          <div class="btn-row reveal">
+            <a class="btn btn-lime btn-lg magnetic" href="#class">Join the free weekly class <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="#try">Take the 5-question check</a>
+          </div>
+          <ul class="hero-points reveal">
+            <li><b>$0</b> forever</li>
+            <li><b>1 hr</b> live, weekly</li>
+            <li><b>60s</b> tips on YouTube</li>
+          </ul>
         </div>
-        <ul class="badges">
-          <li>📅 Weekly live class</li>
-          <li>🎬 60-second tips</li>
-          <li>✍️ Math + Reading &amp; Writing</li>
-        </ul>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="score-card tilt">
+            <div class="score-top">
+              <span>Example progress</span>
+              <span class="chip-up">▲ <span data-count="210">0</span></span>
+            </div>
+            <div class="ring">
+              <svg viewBox="0 0 200 200">
+                <defs>
+                  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#c6f432"/>
+                    <stop offset="1" stop-color="#7b61ff"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="84" class="ring-track"/>
+                <circle cx="100" cy="100" r="84" class="ring-fill" stroke="url(#rg)"/>
+              </svg>
+              <div class="ring-num"><span data-count="1480" data-from="1270">1270</span><small>/ 1600</small></div>
+            </div>
+            <div class="score-bars">
+              <div><span>Math</span><i style="--w:92%"></i><b>760</b></div>
+              <div><span>Reading &amp; Writing</span><i style="--w:86%"></i><b>720</b></div>
+            </div>
+          </div>
+          <div class="float-card fc-1"><span class="fc-ico">⚡</span>Desmos hack<small>0:58</small></div>
+          <div class="float-card fc-2"><span class="fc-ico">✓</span>Correct! 6x − 4 = 26</div>
+          <div class="float-card fc-3"><span class="fc-ico">●</span>Live now · Sunday class</div>
+        </div>
       </div>
     </section>
 
-    <section class="section-alt" id="about">
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Linear equations</span><span>✦</span><span>Comma rules</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>Main idea</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
+        <span>Linear equations</span><span>✦</span><span>Comma rules</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>Main idea</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
+      </div>
+    </div>
+
+
+    <div class="marquee marquee-alt" aria-hidden="true">
+      <div class="marquee-track reverse">
+        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>Built for the Digital SAT</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
+        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>Built for the Digital SAT</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
+      </div>
+    </div>
+
+    <!-- MANIFESTO -->
+    <section class="paper manifesto-section">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">What is Upscore?</span>
-          <h2>Everything you need, nothing you have to buy</h2>
-          <p>Built by a teacher for students who want real results on the Digital SAT.</p>
+        <p class="manifesto" data-words>Great SAT prep shouldn't cost more than a phone. Upscore teaches the same strategies expensive courses do, live, every week, for exactly zero dollars.</p>
+      </div>
+    </section>
+
+    <!-- WHAT YOU GET -->
+    <section class="paper" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">What is Upscore</span>
+          <h2 class="h2">Everything you need. <em>Nothing</em> to buy.</h2>
+          <p>Built by a teacher for students who want real results on the Digital SAT, without expensive courses.</p>
         </div>
-        <div class="grid grid-3">
-          <div class="card">
-            <div class="icon" aria-hidden="true">🎓</div>
-            <h3>Free live class</h3>
-            <p>One hour every week. Bring your questions, learn a strategy, and practice together.</p>
+
+        <div class="bento">
+          <a class="tile tile-big dark-tile reveal" href="#class">
+            <span class="tile-num">01</span>
+            <h3>A free live class, every single week</h3>
+            <p>One focused hour of strategy and practice. Bring your questions, learn a method, and solve real problems together.</p>
+            <span class="tile-link">See class details <span class="arrow">→</span></span>
+            <div class="tile-art" aria-hidden="true">
+              <div class="cal">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                <b class="on">●</b><b></b><b></b><b></b><b></b><b></b><b></b>
+                <b class="on">●</b><b></b><b></b><b></b><b></b><b></b><b></b>
+              </div>
+            </div>
+          </a>
+          <a class="tile tile-violet reveal" href="#shorts-section">
+            <span class="tile-num">02</span>
+            <h3>One trick. Under a minute.</h3>
+            <p>YouTube Shorts that teach one SAT skill at a time, so you can learn on the bus.</p>
+            <span class="tile-link">Watch Shorts <span class="arrow">→</span></span>
+          </a>
+          <a class="tile tile-lime reveal" href="/practice.html">
+            <span class="tile-num">03</span>
+            <h3>Practice that explains itself</h3>
+            <p>Digital SAT style questions with full explanations, so you know <em>why</em> an answer is right.</p>
+            <span class="tile-link">Start practicing <span class="arrow">→</span></span>
+          </a>
+          <div class="tile tile-stat reveal">
+            <span class="big-stat">$<span data-count="0">0</span></span>
+            <p>Sign-up fees, subscriptions, or hidden upsells. Ever.</p>
           </div>
-          <div class="card">
-            <div class="icon" aria-hidden="true">⚡</div>
-            <h3>Short daily tips</h3>
-            <p>Quick YouTube Shorts that teach one trick at a time, so you can learn on the go.</p>
-          </div>
-          <div class="card">
-            <div class="icon" aria-hidden="true">✅</div>
-            <h3>Practice with answers</h3>
-            <p>Digital SAT style questions with full explanations, so you know why an answer is right.</p>
+          <div class="tile tile-stat reveal">
+            <span class="big-stat">2</span>
+            <p>Sections covered: Math and Reading &amp; Writing.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="class">
+    <!-- THE SAT, DECODED -->
+    <section class="dark sat-section" id="sat">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div></div>
       <div class="container">
-        <div class="class-box">
+        <div class="section-head split reveal">
           <div>
-            <span class="eyebrow">Free weekly live class</span>
-            <h2>Learn live with Upscore every week</h2>
-            <p>An hour of SAT strategy and practice. Open to everyone, completely free. Just click the link at class time.</p>
-            <ul class="class-meta">
-              <li>📅 <span id="class-day">Every week</span></li>
-              <li>⏰ <span id="class-time">Time coming soon</span></li>
-              <li>⏳ <span id="class-length">1 hour</span> · online (Google Meet / Zoom)</li>
-            </ul>
+            <span class="eyebrow eyebrow-lime">The test, on one screen</span>
+            <h2 class="h2">The Digital SAT, <em>decoded.</em></h2>
           </div>
-          <div>
+          <p class="muted sat-intro">Two sections, four short modules, just over two hours. Here is exactly what you'll see on test day, so nothing comes as a surprise.</p>
+        </div>
+
+        <div class="timeline reveal" aria-label="Test day timeline: Reading and Writing 64 minutes, a 10 minute break, then Math 70 minutes">
+          <div class="tl-seg tl-rw" style="--f:64">
+            <div class="tl-top"><b>Reading &amp; Writing</b><span>64 min</span></div>
+            <div class="tl-mods"><i>Module 1<small>27 Qs · 32 min</small></i><i>Module 2<small>27 Qs · 32 min</small></i></div>
+          </div>
+          <div class="tl-seg tl-break" style="--f:10">
+            <div class="tl-top"><b>Break</b><span>10 min</span></div>
+            <div class="tl-mods"><i>☕</i></div>
+          </div>
+          <div class="tl-seg tl-math" style="--f:70">
+            <div class="tl-top"><b>Math</b><span>70 min</span></div>
+            <div class="tl-mods"><i>Module 1<small>22 Qs · 35 min</small></i><i>Module 2<small>22 Qs · 35 min</small></i></div>
+          </div>
+          <div class="tl-total"><span>Total</span><b>2 h 14 min</b><span>98 questions</span></div>
+        </div>
+
+        <div class="sat-tabs reveal" role="tablist" aria-label="Choose a section">
+          <button type="button" role="tab" id="tab-rw" aria-controls="sat-rw" aria-selected="true">Reading &amp; Writing</button>
+          <button type="button" role="tab" id="tab-math" aria-controls="sat-math" aria-selected="false" tabindex="-1">Math</button>
+          <span class="tab-ink" aria-hidden="true"></span>
+        </div>
+
+        <div class="sat-panel reveal" id="sat-rw" role="tabpanel" aria-labelledby="tab-rw">
+          <div class="sat-stats">
+            <div><b>54</b><span>questions</span></div>
+            <div><b>64</b><span>minutes</span></div>
+            <div><b>~71s</b><span>per question</span></div>
+            <div><b>200–800</b><span>section score</span></div>
+          </div>
+          <ul class="domains">
+            <li style="--p:28"><div class="d-top"><b>Craft &amp; Structure</b><span>~28% · 13–15 Qs</span></div><i></i><small>Words in context, text structure and purpose, connecting two texts</small></li>
+            <li style="--p:26"><div class="d-top"><b>Information &amp; Ideas</b><span>~26% · 12–14 Qs</span></div><i></i><small>Main ideas and details, evidence from text and graphs, inferences</small></li>
+            <li style="--p:26"><div class="d-top"><b>Standard English Conventions</b><span>~26% · 11–15 Qs</span></div><i></i><small>Punctuation and sentence boundaries, agreement, verb tense</small></li>
+            <li style="--p:20"><div class="d-top"><b>Expression of Ideas</b><span>~20% · 8–12 Qs</span></div><i></i><small>Transitions, and combining notes into a clear sentence</small></li>
+          </ul>
+          <p class="sat-tip"><b>Upscore tip</b> Every passage is short and has exactly one question. Read the question first, then the passage.</p>
+        </div>
+
+        <div class="sat-panel" id="sat-math" role="tabpanel" aria-labelledby="tab-math" hidden>
+          <div class="sat-stats">
+            <div><b>44</b><span>questions</span></div>
+            <div><b>70</b><span>minutes</span></div>
+            <div><b>~95s</b><span>per question</span></div>
+            <div><b>200–800</b><span>section score</span></div>
+          </div>
+          <ul class="domains">
+            <li style="--p:35"><div class="d-top"><b>Algebra</b><span>~35% · 13–15 Qs</span></div><i></i><small>Linear equations and inequalities, systems, linear functions</small></li>
+            <li style="--p:35"><div class="d-top"><b>Advanced Math</b><span>~35% · 13–15 Qs</span></div><i></i><small>Quadratics, exponentials, polynomials, nonlinear functions</small></li>
+            <li style="--p:15"><div class="d-top"><b>Problem-Solving &amp; Data</b><span>~15% · 5–7 Qs</span></div><i></i><small>Ratios, percentages, probability, reading charts and statistics</small></li>
+            <li style="--p:15"><div class="d-top"><b>Geometry &amp; Trigonometry</b><span>~15% · 5–7 Qs</span></div><i></i><small>Area and volume, angles, triangles, circles, right-triangle trig</small></li>
+          </ul>
+          <p class="sat-tip"><b>Upscore tip</b> About 1 in 4 Math questions has no answer choices: you type the answer in. Desmos can still check it.</p>
+        </div>
+
+        <div class="facts">
+          <div class="fact reveal">
+            <span class="fact-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 L10 12 L14 16 L20 6"/><path d="M15 6 H20 V11"/></svg></span>
+            <h3>It adapts to you</h3>
+            <p>How you do on Module 1 decides whether Module 2 is harder or easier. Strong first modules unlock the highest scores.</p>
+          </div>
+          <div class="fact reveal">
+            <span class="fact-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20 C 7 4, 11 4, 12 12 S 17 20, 21 4"/></svg></span>
+            <h3>Desmos is built in</h3>
+            <p>A graphing calculator sits right on screen for the whole Math section. Knowing how to use it is a real superpower.</p>
+          </div>
+          <div class="fact reveal">
+            <span class="fact-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12 L10 17 L19 7"/></svg></span>
+            <h3>Never leave a blank</h3>
+            <p>There's no penalty for wrong answers. If you're stuck or out of time, always pick something.</p>
+          </div>
+          <div class="fact reveal">
+            <span class="fact-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8 V12 L15 14"/></svg></span>
+            <h3>Scored 400 to 1600</h3>
+            <p>Each section is worth 200 to 800 points. Your results usually arrive within a few weeks of the test.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR WEEK -->
+    <section class="dark week-section">
+      <div class="container week-grid">
+        <div class="week-intro">
+          <span class="eyebrow eyebrow-lime">How it works</span>
+          <h2 class="h2">Your week with <em>Upscore.</em></h2>
+          <p class="muted">Small steps, every day. That's how scores climb. Here's the rhythm most students follow.</p>
+          <a class="btn btn-lime btn-lg magnetic" href="/signup.html" data-auth-cta>Start your week <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <ol class="stack">
+          <li class="stack-card" style="--i:0">
+            <span class="stack-day">Mon – Fri</span>
+            <h3>Watch one Short a day</h3>
+            <p>One SAT trick in under a minute. Five tricks by Friday, without opening a textbook.</p>
+            <span class="stack-ico" aria-hidden="true">▶</span>
+          </li>
+          <li class="stack-card" style="--i:1">
+            <span class="stack-day">Any day</span>
+            <h3>Practice with explanations</h3>
+            <p>Answer real Digital SAT style questions. Your account remembers what you got right, so you can see your accuracy climb.</p>
+            <span class="stack-ico" aria-hidden="true">✓</span>
+          </li>
+          <li class="stack-card" style="--i:2">
+            <span class="stack-day" data-class-day>Every week</span>
+            <h3>Join the live class</h3>
+            <p>One hour, live, free. Learn the week's strategy and ask anything in the chat.</p>
+            <span class="stack-ico" aria-hidden="true">●</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- LIVE CLASS -->
+    <section class="dark class-section" id="class">
+      <div class="container">
+        <div class="ticket reveal">
+          <div class="ticket-main">
+            <span class="eyebrow eyebrow-lime"><span class="live-dot" aria-hidden="true"></span> Free weekly live class</span>
+            <h2 class="h2">Learn live with Upscore, <em>every week.</em></h2>
+            <p class="muted">An hour of SAT strategy and practice. Open to everyone, completely free. Just click the link at class time.</p>
+            <div class="countdown" id="countdown" hidden>
+              <p class="cd-label" id="cd-label">Next class starts in</p>
+              <div class="cd-boxes" role="timer" aria-live="off">
+                <div><b data-cd="d">0</b><span>days</span></div>
+                <div><b data-cd="h">00</b><span>hours</span></div>
+                <div><b data-cd="m">00</b><span>min</span></div>
+                <div><b data-cd="s">00</b><span>sec</span></div>
+              </div>
+            </div>
             <div class="btn-row">
-              <a class="btn btn-primary" id="class-join" href="#class">Join the live class</a>
-              <a class="btn btn-outline" id="class-remind" href="#class">Get a reminder</a>
+              <a class="btn btn-lime btn-lg magnetic" id="class-join" href="#class">Join the live class <span class="arrow" aria-hidden="true">→</span></a>
+              <div class="cal-menu" id="cal-menu" hidden>
+                <button class="btn btn-ghost btn-lg" type="button" id="cal-btn" aria-expanded="false" aria-controls="cal-pop">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/></svg>
+                  Add to calendar
+                </button>
+                <div class="cal-pop" id="cal-pop" hidden>
+                  <a id="cal-google" href="#" target="_blank" rel="noopener"><span class="cal-ico g">G</span>Google Calendar</a>
+                  <a id="cal-ics" href="#" download="upscore-live-class.ics"><span class="cal-ico">⌘</span>Apple / Outlook (.ics)</a>
+                </div>
+              </div>
+              <a class="btn btn-ghost btn-lg" id="class-remind" href="#class" hidden>Get a reminder</a>
             </div>
             <p class="small-note" id="class-join-note">The class link will be posted here before the first class.</p>
+            <form class="remind-form" id="remind-form" novalidate>
+              <label for="remind-email">Get the class link by email before each class</label>
+              <div class="remind-row">
+                <input class="input" id="remind-email" type="email" autocomplete="email" placeholder="you@email.com" required>
+                <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button class="btn btn-lime" type="submit">Remind me</button>
+              </div>
+              <p class="remind-msg" id="remind-msg" role="status"></p>
+            </form>
+          </div>
+          <div class="ticket-stub">
+            <dl class="class-meta">
+              <div><dt>Next</dt><dd id="class-next">Every week</dd></div>
+              <div><dt>Day</dt><dd id="class-day">Every week</dd></div>
+              <div><dt>Time</dt><dd id="class-time">Time coming soon</dd></div>
+              <div><dt>Length</dt><dd><span id="class-length">1 hour</span></dd></div>
+              <div><dt>Where</dt><dd>Online · Google Meet / Zoom</dd></div>
+              <div><dt>Price</dt><dd class="lime">Free</dd></div>
+            </dl>
+            <div class="agenda">
+              <p class="agenda-title">Every class</p>
+              <ol>
+                <li style="--w:17"><b>10 min</b><span>One strategy, clearly explained</span></li>
+                <li style="--w:58"><b>35 min</b><span>Real SAT questions, solved together</span></li>
+                <li style="--w:25"><b>15 min</b><span>Your questions, answered live</span></li>
+              </ol>
+            </div>
+            <div class="barcode" aria-hidden="true"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section-alt" id="shorts-section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Latest YouTube Shorts</span>
-          <h2>One SAT trick in under a minute</h2>
-          <p>New Shorts every week. Watch, learn, and come back for more.</p>
+    <!-- ASK A QUESTION -->
+    <section class="paper ask-section" id="ask">
+      <div class="container ask-grid">
+        <div class="reveal">
+          <span class="eyebrow">Stuck on something?</span>
+          <h2 class="h2">Send it in. We'll solve it <em>live.</em></h2>
+          <p class="ask-copy">Got an SAT question that makes no sense? Type it here (or describe it). Each week we pick questions students sent and solve them step by step in the live class.</p>
+          <ol class="ask-steps">
+            <li><b>1</b><span>Send the question that's bugging you</span></li>
+            <li><b>2</b><span>We pick a few for the next class</span></li>
+            <li><b>3</b><span>Watch it solved live, and ask follow-ups</span></li>
+          </ol>
         </div>
-        <div class="shorts" id="shorts">
+        <form class="ask-card reveal" id="ask-form" novalidate>
+          <div class="ask-head">
+            <span class="ask-avatar" aria-hidden="true"><img src="/favicon.svg" alt="" width="36" height="36"></span>
+            <div><b>Upscore live class</b><small><span class="live-dot" aria-hidden="true"></span> Reading every question</small></div>
+          </div>
+          <div class="ask-bubble">Hi! Paste the question, or tell us which part confuses you. 👋</div>
+          <div class="seg" role="radiogroup" aria-label="Which section is it from?">
+            <label><input type="radio" name="section" value="math"><span>Math</span></label>
+            <label><input type="radio" name="section" value="rw"><span>Reading &amp; Writing</span></label>
+            <label><input type="radio" name="section" value="" checked><span>Not sure</span></label>
+          </div>
+          <label class="sr-only" for="ask-q">Your question</label>
+          <textarea class="input ask-input" id="ask-q" rows="5" maxlength="2000" placeholder="e.g. If 2x + 3 = 11, why is the answer to 4x + 6 equal to 22?" required></textarea>
+          <div class="ask-foot">
+            <label class="sr-only" for="ask-name">Your first name (optional)</label>
+            <input class="input" id="ask-name" type="text" autocomplete="given-name" maxlength="100" placeholder="First name (optional)">
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn btn-dark" type="submit">Send <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+          <p class="ask-count" id="ask-count" aria-hidden="true">0 / 2000</p>
+          <div class="form-error" id="ask-error" role="alert"></div>
+          <div class="ask-done" id="ask-done" hidden>
+            <span class="done-check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27 L23 34 L37 19"/></svg></span>
+            <h3>Got it, thank you!</h3>
+            <p>Your question is in. Join the next live class to see it solved.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="ask-again">Send another</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SHORTS -->
+    <section class="paper" id="shorts-section">
+      <div class="container">
+        <div class="section-head split reveal">
+          <div>
+            <span class="eyebrow">Latest YouTube Shorts</span>
+            <h2 class="h2">One SAT trick in <em>under a minute.</em></h2>
+          </div>
+          <a class="btn btn-dark" data-yt href="https://www.youtube.com/">▶ Subscribe on YouTube</a>
+        </div>
+        <div class="shorts reveal" id="shorts">
           <!-- Filled in from config.js -->
         </div>
       </div>
     </section>
 
-    <section class="cta">
+    <!-- TRY A QUESTION -->
+    <section class="dark try-section" id="try">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-2"></div></div>
+      <div class="container try-grid">
+        <div class="reveal try-copy">
+          <span class="eyebrow eyebrow-lime">Quick check</span>
+          <h2 class="h2">Five questions. <em>About five minutes.</em></h2>
+          <p class="muted">A mix of Math and Reading &amp; Writing, just like the real test. Pick an answer and you'll see a step-by-step explanation right away, including the shortcut most students miss.</p>
+          <ul class="try-legend">
+            <li><span class="lg-dot math"></span>Math</li>
+            <li><span class="lg-dot rw"></span>Reading &amp; Writing</li>
+            <li><kbd>A</kbd>–<kbd>D</kbd> keys work too</li>
+          </ul>
+          <a class="btn btn-ghost btn-lg" href="/practice.html">See all practice questions <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="quiz reveal" id="quiz" aria-live="polite">
+          <noscript><p class="muted">Please turn on JavaScript to try the questions.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ACCOUNT CTA -->
+    <section class="paper account-cta">
+      <div class="container account-grid">
+        <div class="reveal">
+          <span class="eyebrow">Free account</span>
+          <h2 class="h2">Watch your score <em>climb.</em></h2>
+          <p class="account-copy">Create a free account to save every practice answer, track your accuracy in Math and Reading &amp; Writing, and set a target score to aim for.</p>
+          <div class="btn-row">
+            <a class="btn btn-dark btn-lg" href="/signup.html" data-auth-cta>Create free account <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="/login.html" data-auth-link>Log in</a>
+          </div>
+        </div>
+        <div class="dash-mock reveal" aria-hidden="true">
+          <div class="dm-head"><span class="dm-avatar">A</span><div><b>Hi, Alex</b><small>Target 1450</small></div><span class="dm-chip">Example</span></div>
+          <div class="dm-stats">
+            <div><small>Answered</small><b data-count="48">0</b></div>
+            <div><small>Accuracy</small><b><span data-count="83">0</span>%</b></div>
+            <div><small>Correct</small><b data-count="40">0</b></div>
+          </div>
+          <div class="dm-bars">
+            <div><span>Math</span><i style="--w:88%"></i></div>
+            <div><span>Reading &amp; Writing</span><i style="--w:76%"></i></div>
+          </div>
+          <div class="dm-spark"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 60 L30 55 L60 58 L90 44 L120 46 L150 34 L180 36 L210 24 L240 20 L270 12 L300 8" /></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="paper" id="faq">
+      <div class="container faq-grid">
+        <div class="section-head reveal">
+          <span class="eyebrow">Questions</span>
+          <h2 class="h2">Good to <em>know.</em></h2>
+          <div class="faq-side">
+            <b>Still wondering about something?</b>
+            <p>Send it in and we'll answer it in the next live class.</p>
+            <a class="btn btn-dark btn-sm" href="#ask">Ask a question <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>Is Upscore really free?</summary>
+            <p>Yes. The live class, the Shorts and the practice questions are all free. There is nothing to buy and no payment details to enter.</p>
+          </details>
+          <details>
+            <summary>Do I need an account?</summary>
+            <p>No. The class, Shorts and practice all work without one. A free account just saves your practice answers so you can track your progress over time.</p>
+          </details>
+          <details>
+            <summary>Is this for the new Digital SAT?</summary>
+            <p>Yes. Everything is made for the Digital SAT: shorter Reading &amp; Writing passages, and Math where the built-in Desmos calculator is allowed.</p>
+          </details>
+          <details>
+            <summary>What happens in the live class?</summary>
+            <p>Each week covers one topic. You learn a strategy, watch it worked through, then practice similar questions together. You can ask questions in the chat.</p>
+          </details>
+          <details>
+            <summary>I missed a class. What now?</summary>
+            <p>No problem. Catch up with the Shorts and practice questions, then join the next one. A new class happens every week.</p>
+          </details>
+          <details>
+            <summary>Can I send in a question I'm stuck on?</summary>
+            <p>Yes, please do! Use the <a href="#ask">“Send it in”</a> box above. Each week we pick questions students sent and solve them in the live class.</p>
+          </details>
+          <details>
+            <summary>How is the Digital SAT scored?</summary>
+            <p>Reading &amp; Writing and Math are each scored from 200 to 800, for a total of 400 to 1600. The test is adaptive: how you do on the first module of each section decides how hard the second one is.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="dark final-cta">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div></div>
       <div class="container">
-        <h2>Don't miss the next tip</h2>
-        <p class="lead">Subscribe on YouTube to get new Shorts and reminders for the weekly live class.</p>
-        <div class="btn-row">
-          <a class="btn btn-yt" data-yt href="https://www.youtube.com/">▶ Subscribe on YouTube</a>
-          <a class="btn btn-outline" href="/practice.html">Practice now</a>
+        <p class="final-next reveal" id="final-next" hidden><span class="live-dot" aria-hidden="true"></span><span></span></p>
+        <h2 class="mega reveal">Your next score<br>starts <em>this week.</em></h2>
+        <div class="btn-row center reveal">
+          <a class="btn btn-lime btn-lg magnetic" href="#class">Join the free class <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg" data-yt href="https://www.youtube.com/">▶ Subscribe on YouTube</a>
         </div>
       </div>
     </section>
   </main>
 
+  <a class="mobile-cta" id="mobile-cta" href="#class" aria-hidden="true" tabindex="-1">
+    <span class="live-dot" aria-hidden="true"></span><span id="mobile-cta-text">Free live class</span><b>Join →</b>
+  </a>
+
   <footer class="site-footer">
-    <div class="container">
-      <span>© <span id="year">2026</span> Upscore. Free SAT prep for everyone.</span>
-      <span>SAT® is a trademark of the College Board, which is not affiliated with Upscore.</span>
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#sat">The SAT</a>
+          <a href="#class">Live class</a>
+          <a href="#shorts-section">Shorts</a>
+          <a href="/practice.html">Practice</a>
+          <a href="#ask">Ask a question</a>
+          <a data-yt href="https://www.youtube.com/">YouTube</a>
+          <a href="/login.html" data-auth-link>Log in</a>
+        </nav>
+      </div>
+      <div class="wordmark" aria-hidden="true">upscore</div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Upscore. Free SAT prep for everyone.</span>
+        <span>SAT® is a trademark of the College Board, which is not affiliated with Upscore.</span>
+      </div>
     </div>
   </footer>
 
   <script src="/config.js"></script>
+  <script src="/questions.js"></script>
+  <script src="/ui.js"></script>
   <script src="/main.js"></script>
 </body>
 </html>
