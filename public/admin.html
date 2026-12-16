@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Upscore</title>
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app admin-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header app-header" id="top">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/dashboard" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Home</a></li>
+        <li><a href="/practice">Practice</a></li>
+        <li><a href="/vocab">Vocab</a></li>
+        <li><a href="/dashboard#class">Live class</a></li>
+        <li><a href="/admin" aria-current="page">Admin</a></li>
+      </ul>
+      <a class="nav-account signed-in" href="/account" data-auth-link aria-label="Your account"><span class="avatar">&nbsp;</span><span class="nav-name"></span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/dashboard">Home</a>
+      <a href="/practice">Practice</a>
+      <a href="/vocab">Vocab</a>
+      <a href="/dashboard#class">Live class</a>
+      <a href="/admin">Admin</a>
+      <a href="/account">Account</a>
+      <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dash-hero admin-hero">
+      <div class="container admin-hero-bar">
+        <div>
+          <p class="dash-date">Admin command center · <span class="mono" id="admin-updated">Syncing…</span></p>
+          <h1 class="dash-hello">Upscore <em>control room.</em></h1>
+          <p class="dash-mood" id="admin-sub">Loading live metrics from D1…</p>
+        </div>
+        <div class="btn-row admin-hero-actions">
+          <button class="btn btn-dark btn-sm" type="button" id="admin-refresh">↻ Refresh</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="export-users-csv">Export students CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="dash-body">
+      <div class="container">
+        <!-- 6 DETAILED KPI CARDS -->
+        <div class="admin-kpis">
+          <div class="panel kpi-card">
+            <div class="stat-label">Students</div>
+            <div class="stat-num mono" id="t-users">–</div>
+            <div class="kpi-meta" id="t-users-meta">Loading…</div>
+          </div>
+          <div class="panel kpi-card">
+            <div class="stat-label">Practice answers</div>
+            <div class="stat-num mono" id="t-answers">–</div>
+            <div class="kpi-meta" id="t-answers-meta">Loading…</div>
+          </div>
+          <div class="panel kpi-card">
+            <div class="stat-label">Vocab mastered</div>
+            <div class="stat-num mono" id="t-vocab">–</div>
+            <div class="kpi-meta" id="t-vocab-meta">Loading…</div>
+          </div>
+          <div class="panel kpi-card">
+            <div class="stat-label">Live-class inbox</div>
+            <div class="stat-num mono" id="t-asks">–</div>
+            <div class="kpi-meta" id="t-asks-meta">Loading…</div>
+          </div>
+          <div class="panel kpi-card">
+            <div class="stat-label">Reminder list</div>
+            <div class="stat-num mono" id="t-reminders">–</div>
+            <div class="kpi-meta" id="t-reminders-meta">Email subscribers</div>
+          </div>
+          <div class="panel kpi-card">
+            <div class="stat-label">Avg goal &amp; sessions</div>
+            <div class="stat-num mono" id="t-goal">–</div>
+            <div class="kpi-meta" id="t-goal-meta">Loading…</div>
+          </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <div class="admin-tabs filters" role="group" aria-label="Admin sections">
+          <button class="chip" type="button" data-view="overview" aria-pressed="true">Overview &amp; Insights</button>
+          <button class="chip" type="button" data-view="asks" aria-pressed="false">Questions inbox <b id="ask-badge" hidden></b></button>
+          <button class="chip" type="button" data-view="users" aria-pressed="false">Students <b id="users-badge" hidden></b></button>
+          <button class="chip" type="button" data-view="reminders" aria-pressed="false">Reminder list <b id="rem-badge" hidden></b></button>
+          <button class="chip" type="button" data-view="content" aria-pressed="false">Site &amp; Content</button>
+        </div>
+
+        <!-- TAB 1: OVERVIEW & INSIGHTS -->
+        <div data-pane="overview" class="admin-overview-grid">
+          <div class="admin-col-main">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>7-day activity pulse</h2>
+                  <p class="panel-sub">Daily student signups, practice answers, and vocab reviews (UTC).</p>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span><i class="lg-sq lg-ans"></i>Answers</span>
+                  <span><i class="lg-sq lg-voc"></i>Vocab</span>
+                  <span><i class="lg-sq lg-usr"></i>Signups</span>
+                </div>
+              </div>
+              <div class="activity-chart" id="activity-chart">
+                <p class="loading-block">Loading 7-day trend…</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Most missed practice questions</h2>
+                  <p class="panel-sub">Lowest accuracy questions across all students—great picks to review in Sunday's live class.</p>
+                </div>
+              </div>
+              <div id="hard-questions" class="insight-list">
+                <p class="loading-block">Loading question performance…</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Challenging vocabulary words</h2>
+                  <p class="panel-sub">Words students marked "Still learning" most frequently.</p>
+                </div>
+              </div>
+              <div id="hard-vocab" class="insight-list">
+                <p class="loading-block">Loading vocab performance…</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="admin-col-side">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Section accuracy</h2>
+                  <p class="panel-sub">How students perform across Math and Reading &amp; Writing.</p>
+                </div>
+              </div>
+              <div class="sec-rows" id="admin-sec-rows">
+                <div class="sec-row">
+                  <div class="sec-row-top"><b>Math</b><span class="mono" id="adm-math-label">–</span></div>
+                  <i><b id="adm-math-bar"></b></i>
+                  <small id="adm-math-sub">No answers yet</small>
+                </div>
+                <div class="sec-row">
+                  <div class="sec-row-top"><b>Reading &amp; Writing</b><span class="mono" id="adm-rw-label">–</span></div>
+                  <i><b id="adm-rw-bar"></b></i>
+                  <small id="adm-rw-sub">No answers yet</small>
+                </div>
+                <div class="sec-row">
+                  <div class="sec-row-top"><b>Vocab mastery rate</b><span class="mono" id="adm-voc-label">–</span></div>
+                  <i><b id="adm-voc-bar"></b></i>
+                  <small id="adm-voc-sub">No vocab reviews yet</small>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Live activity feed</h2>
+                  <p class="panel-sub">Latest signups, answers, submitted questions, and reminders.</p>
+                </div>
+              </div>
+              <ul class="activity-feed" id="activity-feed">
+                <li class="empty">Loading recent activity…</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- TAB 2: QUESTIONS INBOX -->
+        <div data-pane="asks" hidden>
+          <div class="admin-controls-bar">
+            <div class="filters" role="group" aria-label="Filter inbox status">
+              <button class="chip" type="button" data-ask-status="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-ask-status="new" aria-pressed="false">Open</button>
+              <button class="chip" type="button" data-ask-status="done" aria-pressed="false">Done</button>
+            </div>
+            <div class="filters" role="group" aria-label="Filter inbox section">
+              <button class="chip" type="button" data-ask-sec="all" aria-pressed="true">All sections</button>
+              <button class="chip" type="button" data-ask-sec="math" aria-pressed="false">Math</button>
+              <button class="chip" type="button" data-ask-sec="rw" aria-pressed="false">R&amp;W</button>
+            </div>
+            <input class="input admin-search" id="ask-search" type="search" placeholder="Search questions or student name…">
+          </div>
+          <div class="inbox" id="ask-list"><p class="loading-block">Loading…</p></div>
+        </div>
+
+        <!-- TAB 3: STUDENTS -->
+        <div data-pane="users" hidden>
+          <div class="admin-controls-bar">
+            <input class="input admin-search" id="user-search" type="search" placeholder="Search student name or email…">
+            <div class="filters" role="group" aria-label="Filter students">
+              <button class="chip" type="button" data-user-filter="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-user-filter="practiced" aria-pressed="false">Has answers</button>
+              <button class="chip" type="button" data-user-filter="vocab" aria-pressed="false">Using vocab</button>
+              <button class="chip" type="button" data-user-filter="admin" aria-pressed="false">Admins</button>
+            </div>
+            <label class="admin-sort-wrap">
+              <span class="sr-only">Sort students</span>
+              <select class="input admin-select" id="user-sort">
+                <option value="newest">Sort: Newest joined</option>
+                <option value="answers">Sort: Most answers</option>
+                <option value="accuracy">Sort: Highest accuracy</option>
+                <option value="vocab">Sort: Most vocab mastered</option>
+                <option value="goal">Sort: Highest goal score</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="users">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Role</th>
+                  <th class="num">Goal</th>
+                  <th>Practice</th>
+                  <th>Math / R&amp;W</th>
+                  <th class="num">Vocab</th>
+                  <th>Last active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="user-rows"><tr><td colspan="8" class="loading-block">Loading accounts…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: REMINDER LIST -->
+        <div data-pane="reminders" hidden>
+          <div class="list-tools">
+            <input class="input admin-search" id="rem-search" type="search" placeholder="Search reminder email or name…">
+            <div class="btn-row">
+              <button class="btn btn-dark btn-sm" type="button" id="copy-emails">Copy all emails (BCC)</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="export-rem-csv">Download CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="users">
+              <thead><tr><th>Email</th><th>Name</th><th>Joined the list</th><th></th></tr></thead>
+              <tbody id="reminder-rows"><tr><td colspan="4" class="loading-block">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: SITE & CONTENT DIAGNOSTICS -->
+        <div data-pane="content" hidden>
+          <div class="cards two">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Live site configuration</h2>
+                  <p class="panel-sub">Read directly from <code>public/config.js</code>.</p>
+                </div>
+              </div>
+              <dl class="diag-list" id="config-diag"></dl>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Study bank inventory</h2>
+                  <p class="panel-sub">Published questions in <code>questions.js</code> and words in <code>vocab.js</code>.</p>
+                </div>
+              </div>
+              <dl class="diag-list" id="content-diag"></dl>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STUDENT DETAIL INSPECTOR DRAWER -->
+  <div class="drawer-backdrop" id="student-drawer" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-name">
+      <div class="drawer-head">
+        <div>
+          <p class="dash-date" id="drawer-role-line" style="margin:0 0 .2rem">Student profile</p>
+          <h2 id="drawer-name">Loading…</h2>
+          <p class="panel-sub" id="drawer-email" style="margin:.15rem 0 0"></p>
+        </div>
+        <button class="mini-btn" type="button" id="drawer-close" aria-label="Close student details">✕ Close</button>
+      </div>
+      <div class="drawer-body" id="drawer-body">
+        <p class="loading-block">Loading student details…</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer container">
+    <span>© <span id="year">2026</span> Upscore · Free SAT prep for everyone</span>
+    <a href="/?landing">About Upscore</a>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/questions.js"></script>
+  <script src="/vocab.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>

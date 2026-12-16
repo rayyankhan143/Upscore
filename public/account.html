@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account | Upscore</title>
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header app-header" id="top">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/dashboard" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Home</a></li>
+        <li><a href="/practice">Practice</a></li>
+        <li><a href="/vocab">Vocab</a></li>
+        <li><a href="/dashboard#class">Live class</a></li>
+        <li><a href="/account" aria-current="page">Account</a></li>
+      </ul>
+      <a class="nav-account signed-in" href="/account" data-auth-link aria-label="Your account"><span class="avatar">&nbsp;</span><span class="nav-name"></span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/dashboard">Home</a>
+      <a href="/practice">Practice</a>
+      <a href="/vocab">Vocab</a>
+      <a href="/dashboard#class">Live class</a>
+      <a href="/account">Account</a>
+      <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dash-hero">
+      <div class="container">
+        <p class="dash-date">Account</p>
+        <h1 class="dash-hello">Your <em>details.</em></h1>
+        <p class="dash-mood" id="acct-sub">Update your name and goal, change your password, or log out.</p>
+        <div class="btn-row" style="margin-top:1.5rem">
+          <a class="btn btn-dark btn-sm" id="admin-link" href="/admin" hidden>Admin dashboard</a>
+          <button class="btn btn-ghost btn-sm" type="button" data-logout>Log out</button>
+        </div>
+      </div>
+    </section>
+    <section class="dash-body">
+      <div class="container cards two">
+        <div class="panel">
+          <h2>About you</h2>
+          <form class="form" id="profile-form" novalidate>
+            <div class="form-error" id="profile-error" role="alert"></div>
+            <div class="form-ok" id="profile-ok" role="status">Saved.</div>
+            <div class="field"><label for="p-name">Name</label><input class="input" id="p-name" type="text" autocomplete="name" maxlength="100" required></div>
+            <div class="field">
+              <div class="target">
+                <div class="target-top"><label for="p-target">Goal score</label><span class="target-num" id="p-target-num">1400</span></div>
+                <input type="range" id="p-target" min="800" max="1600" step="10" value="1400">
+                <span class="hint">Most students aim 100 to 200 points above their first practice score.</span>
+              </div>
+            </div>
+            <dl class="details">
+              <div><dt>Email</dt><dd id="d-email">–</dd></div>
+              <div><dt>Member since</dt><dd id="d-since">–</dd></div>
+            </dl>
+            <button class="btn btn-dark" type="submit">Save changes</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Change password</h2>
+          <form class="form" id="pw-form" novalidate>
+            <div class="form-error" id="pw-error" role="alert"></div>
+            <div class="form-ok" id="pw-ok" role="status">Done. Your password is changed.</div>
+            <div class="field"><label for="current">Current password</label><input class="input" id="current" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="newpw">New password</label><input class="input" id="newpw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+            <button class="btn btn-dark" type="submit">Update password</button>
+          </form>
+        </div>
+        <div class="panel danger">
+          <h2>Delete account</h2>
+          <p class="panel-sub">This deletes your account and all your saved practice answers. It can't be undone.</p>
+          <form class="form danger-form" id="delete-form" novalidate>
+            <div class="form-error" id="delete-error" role="alert"></div>
+            <div class="field"><label for="del-pw">Type your password to confirm</label><input class="input" id="del-pw" type="password" autocomplete="current-password" required></div>
+            <button class="btn btn-danger" type="submit">Delete my account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer container">
+    <span>© <span id="year">2026</span> Upscore · Free SAT prep for everyone</span>
+    <a href="/?landing">About Upscore</a>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/auth.js"></script>
+</body>
+</html>
