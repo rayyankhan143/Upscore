@@ -383,6 +383,33 @@ window.Upscore.qKey = function (q) {
   });
 })();
 
+// ---- Save vocab mastery status. Signed in: straight to D1. Signed out: queued locally and synced on login.
+(function () {
+  var VKEY = "upscore-vocab-pending";
+  function readV() { try { return JSON.parse(localStorage.getItem(VKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function writeV(v) { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) {} }
+  window.Upscore.recordVocab = function (word, status) {
+    var w = String(word || "").trim().toLowerCase();
+    if (!w) return Promise.resolve();
+    return window.Upscore.me.then(function (d) {
+      if (d && d.user) return window.Upscore.api("/api/vocab", { word: w, status: status }).catch(function () {});
+      var p = readV();
+      if (status === "reset") delete p[w];
+      else p[w] = status;
+      writeV(p);
+    });
+  };
+  window.Upscore.me.then(function (d) {
+    if (!d || !d.user) return;
+    var p = readV(), words = Object.keys(p);
+    if (!words.length) return;
+    writeV({});
+    Promise.all(words.map(function (w) {
+      return window.Upscore.api("/api/vocab", { word: w, status: p[w] }).catch(function () {});
+    }));
+  });
+})();
+
 // ---- When is the next live class? Reads classDay, classTime, classLength and classTimeZone
 // from config.js. Returns { start, end, live, minutes } (dates) or null if the day/time can't be read.
 window.Upscore.nextClass = function (now) {
@@ -500,7 +527,7 @@ window.Upscore.confetti = function (fromEl) {
   var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
   var ox = W / 2, oy = H * 0.45;
   if (fromEl) { var r = fromEl.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + Math.min(r.height / 2, H * 0.6); }
-  var colors = ["#c6f432", "#7b61ff", "#ff6b4a", "#f4f1ea", "#2f80ed"];
+  var colors = ["#d4f238", "#10b981", "#d9532f", "#f6f4ee", "#2563eb"];
   var bits = [];
   for (var i = 0; i < 140; i++) {
     bits.push({ x: ox + (Math.random() - 0.5) * 140, y: oy, vx: (Math.random() - 0.5) * 16, vy: -7 - Math.random() * 11,

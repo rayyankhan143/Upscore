@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital SAT Vocabulary Studio | Upscore</title>
+  <meta name="description" content="Master high-frequency Digital SAT Words-in-Context vocabulary with 3D flashcards, SAT usage clues, and interactive context quizzes.">
+  <meta name="theme-color" content="#0e1013">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="scroll-progress" aria-hidden="true"><i></i></div>
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/" aria-label="Upscore home"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+      <ul class="nav-links">
+        <li><a href="/#class">Live class</a></li>
+        <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/vocab.html" aria-current="page">Vocab</a></li>
+        <li><a href="/#shorts-section">Shorts</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+      <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime btn-sm nav-cta" data-auth-cta href="/signup.html">Sign up free <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="/#class">Live class</a>
+      <a href="/practice.html">Practice</a>
+      <a href="/vocab.html">Vocab</a>
+      <a href="/#shorts-section">Shorts</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/login.html" data-auth-link>Log in</a>
+      <a class="btn btn-lime" data-auth-cta href="/signup.html">Create free account →</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dark page-hero vocab-hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+      </div>
+      <div class="container vocab-hero-grid">
+        <div>
+          <span class="eyebrow eyebrow-lime reveal">Words in Context · R&amp;W</span>
+          <h1 class="h2 reveal">Digital SAT vocabulary, <em>mastered.</em></h1>
+          <p class="lead reveal">40 high-frequency words that show up again and again on the Digital SAT. Flip flashcards, study real sentence clues, and test yourself in context.</p>
+        </div>
+        <div class="vocab-meter-card reveal" aria-live="polite">
+          <div class="vm-top">
+            <span>Mastery progress</span>
+            <b class="mono" id="v-pct">0%</b>
+          </div>
+          <div class="vm-bar"><i id="v-progress"></i></div>
+          <div class="vm-nums">
+            <div><b class="mono" id="v-mastered">0</b><span>Mastered</span></div>
+            <div><b class="mono" id="v-learning">0</b><span>Reviewing</span></div>
+            <div><b class="mono" id="v-total">40</b><span>Total words</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" style="padding-top:2.25rem">
+      <div class="container vocab-wrap">
+        <div class="vocab-toolbar">
+          <div class="vmode-switch" role="group" aria-label="Study mode">
+            <button class="vmode-btn" type="button" data-vmode="cards" aria-pressed="true">Flashcards</button>
+            <button class="vmode-btn" type="button" data-vmode="bank" aria-pressed="false">Word Bank</button>
+            <button class="vmode-btn" type="button" data-vmode="quiz" aria-pressed="false">Context Quiz</button>
+          </div>
+          <div class="v-search-wrap">
+            <label class="sr-only" for="v-search">Search vocabulary words</label>
+            <input class="input v-search" id="v-search" type="search" placeholder="Search word, meaning, or synonym…">
+          </div>
+        </div>
+
+        <div class="vocab-filters">
+          <div class="filters" role="group" aria-label="Filter by category">
+            <button class="chip" type="button" data-vcat="all" aria-pressed="true">All topics</button>
+            <button class="chip" type="button" data-vcat="Evidence & Logic" aria-pressed="false">Evidence &amp; Logic</button>
+            <button class="chip" type="button" data-vcat="Tone & Attitude" aria-pressed="false">Tone &amp; Attitude</button>
+            <button class="chip" type="button" data-vcat="Change & Impact" aria-pressed="false">Change &amp; Impact</button>
+            <button class="chip" type="button" data-vcat="Core Academic" aria-pressed="false">Core Academic</button>
+            <button class="chip" type="button" data-vcat="Challenge" aria-pressed="false">Challenge tier</button>
+          </div>
+          <div class="filters" role="group" aria-label="Filter by progress">
+            <button class="chip" type="button" data-vstatus="all" aria-pressed="true">Any status</button>
+            <button class="chip" type="button" data-vstatus="unmastered" aria-pressed="false">Need review</button>
+            <button class="chip" type="button" data-vstatus="mastered" aria-pressed="false">Mastered</button>
+          </div>
+        </div>
+
+        <div class="save-banner" id="save-banner" hidden>
+          <p><b>Sync your word mastery.</b> Create a free account so every word you master stays saved across devices.</p>
+          <a class="btn btn-lime btn-sm" href="/signup.html">Create free account →</a>
+        </div>
+
+        <!-- MODE 1: FLASHCARDS -->
+        <div data-vpane="cards">
+          <div id="fc-stage" class="fc-stage">
+            <div class="fc-meta-bar">
+              <span class="mono fc-index" id="fc-index">1 / 40</span>
+              <div class="fc-meta-tags">
+                <span class="tag" id="fc-cat">Evidence &amp; Logic</span>
+                <span class="tag sec-rw" id="fc-level">Core</span>
+                <span class="tag done" id="fc-status-pill" hidden>Mastered</span>
+              </div>
+              <button class="mini-btn" type="button" id="fc-shuffle">Shuffle deck</button>
+            </div>
+
+            <div class="fc-scene">
+              <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-pressed="false" aria-label="Flip flashcard to see definition">
+                <div class="fc-face fc-front">
+                  <span class="fc-hint">Click card or press <kbd>Space</kbd> to flip</span>
+                  <h2 class="fc-word" id="fc-word">corroborate</h2>
+                  <p class="fc-sub"><span id="fc-pos">verb</span> · <span class="mono" id="fc-phonetic">/kəˈrɒb.ə.reɪt/</span></p>
+                </div>
+                <div class="fc-face fc-back">
+                  <div class="fc-back-top">
+                    <b id="fc-back-word">corroborate</b>
+                    <span id="fc-back-pos">verb</span>
+                  </div>
+                  <p class="fc-def" id="fc-def"></p>
+                  <p class="fc-example" id="fc-example"></p>
+                  <p class="fc-tip"><b>SAT clue:</b> <span id="fc-tip"></span></p>
+                  <div class="fc-syns" id="fc-syns"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-controls">
+              <button class="btn btn-ghost" type="button" id="fc-prev">← Prev</button>
+              <div class="fc-rate">
+                <button class="btn fc-learn-btn" type="button" id="fc-btn-learn">Still learning <kbd>1</kbd></button>
+                <button class="btn fc-master-btn" type="button" id="fc-btn-master">✓ Mastered <kbd>2</kbd></button>
+              </div>
+              <button class="btn btn-ghost" type="button" id="fc-next">Next →</button>
+            </div>
+          </div>
+
+          <div id="fc-empty" class="panel q-empty" hidden>
+            <h3>No flashcards in this filter</h3>
+            <p>Switch back to "All topics" or "Any status" to keep studying.</p>
+          </div>
+        </div>
+
+        <!-- MODE 2: WORD BANK -->
+        <div data-vpane="bank" hidden>
+          <div class="vb-head">
+            <p class="panel-sub" style="margin:0">Every word includes an authentic SAT-style sentence, exam trap clue, synonyms, and antonyms.</p>
+            <span class="mono vb-count" id="vb-count">40 words</span>
+          </div>
+          <div class="vb-grid" id="vb-grid"></div>
+        </div>
+
+        <!-- MODE 3: CONTEXT QUIZ -->
+        <div data-vpane="quiz" hidden>
+          <div class="vq-wrap" id="vq-stage"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark final-cta">
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div></div>
+      <div class="container">
+        <h2 class="mega reveal">Ready to put these<br>words to the <em>test?</em></h2>
+        <div class="btn-row center reveal">
+          <a class="btn btn-lime btn-lg magnetic" href="/practice.html">Practice SAT questions <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="/#class">Join the weekly live class</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30"><span>Upscore</span></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/#class">Live class</a>
+          <a href="/practice.html">Practice</a>
+          <a href="/vocab.html">Vocab</a>
+          <a href="/#shorts-section">Shorts</a>
+          <a data-yt href="https://www.youtube.com/">YouTube</a>
+        </nav>
+      </div>
+      <div class="wordmark" aria-hidden="true">upscore</div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Upscore. Free SAT prep for everyone.</span>
+        <span>SAT® is a trademark of the College Board, which is not affiliated with Upscore.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/vocab.js"></script>
+  <script src="/ui.js"></script>
+  <script src="/vocab-app.js"></script>
+</body>
+</html>

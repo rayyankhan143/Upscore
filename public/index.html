@@ -7,11 +7,11 @@
   <meta name="description" content="Upscore is free Digital SAT prep: a free weekly live class, quick YouTube Shorts, and practice questions with clear explanations.">
   <meta property="og:title" content="Upscore | Free Digital SAT Prep">
   <meta property="og:description" content="Free weekly live SAT class, quick tips on YouTube Shorts, and free practice questions.">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#0e1013">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -24,8 +24,9 @@
       <ul class="nav-links">
         <li><a href="#sat">The SAT</a></li>
         <li><a href="#class">Live class</a></li>
-        <li><a href="#shorts-section">Shorts</a></li>
         <li><a href="/practice.html">Practice</a></li>
+        <li><a href="/vocab.html">Vocab</a></li>
+        <li><a href="#shorts-section">Shorts</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <a class="nav-account" href="/login.html" data-auth-link>Log in</a>
@@ -35,8 +36,9 @@
     <div class="mobile-menu" id="mobile-menu" hidden>
       <a href="#sat">The SAT</a>
       <a href="#class">Live class</a>
-      <a href="#shorts-section">Shorts</a>
       <a href="/practice.html">Practice</a>
+      <a href="/vocab.html">Vocab</a>
+      <a href="#shorts-section">Shorts</a>
       <a href="#ask">Ask a question</a>
       <a href="#faq">FAQ</a>
       <a href="/login.html" data-auth-link>Log in</a>
@@ -48,33 +50,31 @@
     <!-- HERO -->
     <section class="hero dark">
       <div class="hero-bg" aria-hidden="true">
-        <div class="aurora"></div>
         <div class="glow glow-1"></div>
         <div class="glow glow-2"></div>
-        <div class="grid-lines"></div>
         <div class="spotlight"></div>
         <canvas class="glyphs"></canvas>
       </div>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <a class="pill reveal" href="#class" id="hero-pill">
-            <span class="live-dot" aria-hidden="true"></span>
+          <a class="hero-kicker reveal" href="#class" id="hero-pill">
+            <span class="kicker-tag">LIVE WEEKLY</span>
             <span id="hero-pill-text">Free live class · <span data-class-day>Every week</span></span>
-            <span class="pill-go" aria-hidden="true">→</span>
+            <span class="kicker-arrow" aria-hidden="true">→</span>
           </a>
           <h1 class="display reveal">
             <span class="line"><span>Score <span class="squiggle">higher.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 40 4, 70 22, 110 12 S 180 4, 215 14 S 270 20, 296 8"/></svg></span></span></span>
             <span class="line"><span><em>Pay</em> nothing.</span></span>
           </h1>
-          <p class="lead reveal">Upscore is 100% free Digital SAT prep. A live class every week, one-minute strategy Shorts, and practice questions with step-by-step explanations. No fees, no catch.</p>
+          <p class="lead reveal">Upscore is 100% free Digital SAT prep. A live class every week, high-frequency vocabulary flashcards, one-minute strategy Shorts, and practice questions with step-by-step explanations.</p>
           <div class="btn-row reveal">
             <a class="btn btn-lime btn-lg magnetic" href="#class">Join the free weekly class <span class="arrow" aria-hidden="true">→</span></a>
             <a class="btn btn-ghost btn-lg" href="#try">Take the 5-question check</a>
           </div>
           <ul class="hero-points reveal">
-            <li><b>$0</b> forever</li>
-            <li><b>1 hr</b> live, weekly</li>
-            <li><b>60s</b> tips on YouTube</li>
+            <li><b class="mono">$0</b> forever</li>
+            <li><b class="mono">1 hr</b> live, weekly</li>
+            <li><b class="mono">40</b> SAT vocab cards</li>
           </ul>
         </div>
 
@@ -82,29 +82,29 @@
           <div class="score-card tilt">
             <div class="score-top">
               <span>Example progress</span>
-              <span class="chip-up">▲ <span data-count="210">0</span></span>
+              <span class="chip-up mono">▲ <span data-count="210">0</span></span>
             </div>
             <div class="ring">
               <svg viewBox="0 0 200 200">
                 <defs>
                   <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#c6f432"/>
-                    <stop offset="1" stop-color="#7b61ff"/>
+                    <stop offset="0" stop-color="#d4f238"/>
+                    <stop offset="1" stop-color="#10b981"/>
                   </linearGradient>
                 </defs>
                 <circle cx="100" cy="100" r="84" class="ring-track"/>
                 <circle cx="100" cy="100" r="84" class="ring-fill" stroke="url(#rg)"/>
               </svg>
-              <div class="ring-num"><span data-count="1480" data-from="1270">1270</span><small>/ 1600</small></div>
+              <div class="ring-num mono"><span data-count="1480" data-from="1270">1270</span><small>/ 1600</small></div>
             </div>
             <div class="score-bars">
-              <div><span>Math</span><i style="--w:92%"></i><b>760</b></div>
-              <div><span>Reading &amp; Writing</span><i style="--w:86%"></i><b>720</b></div>
+              <div><span>Math</span><i style="--w:92%"></i><b class="mono">760</b></div>
+              <div><span>Reading &amp; Writing</span><i style="--w:86%"></i><b class="mono">720</b></div>
             </div>
           </div>
-          <div class="float-card fc-1"><span class="fc-ico">⚡</span>Desmos hack<small>0:58</small></div>
+          <div class="float-card fc-1"><span class="fc-ico">⚡</span>Desmos hack<small class="mono">0:58</small></div>
           <div class="float-card fc-2"><span class="fc-ico">✓</span>Correct! 6x − 4 = 26</div>
-          <div class="float-card fc-3"><span class="fc-ico">●</span>Live now · Sunday class</div>
+          <div class="float-card fc-3"><span class="fc-ico">Aa</span>Vocab · corroborate</div>
         </div>
       </div>
     </section>
@@ -112,16 +112,16 @@
     <!-- MARQUEE -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Linear equations</span><span>✦</span><span>Comma rules</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>Main idea</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
-        <span>Linear equations</span><span>✦</span><span>Comma rules</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>Main idea</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
+        <span>Linear equations</span><span>✦</span><span>Words in Context</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>SAT Vocabulary</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
+        <span>Linear equations</span><span>✦</span><span>Words in Context</span><span>✦</span><span>Desmos tricks</span><span>✦</span><span>Transitions</span><span>✦</span><span>Percentages</span><span>✦</span><span>SAT Vocabulary</span><span>✦</span><span>Quadratics</span><span>✦</span><span>Boundaries</span><span>✦</span>
       </div>
     </div>
 
 
     <div class="marquee marquee-alt" aria-hidden="true">
       <div class="marquee-track reverse">
-        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>Built for the Digital SAT</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
-        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>Built for the Digital SAT</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
+        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>40 SAT vocab flashcards</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
+        <span>Free live class</span><span>●</span><span>No credit card</span><span>●</span><span>Step-by-step answers</span><span>●</span><span>40 SAT vocab flashcards</span><span>●</span><span>Desmos tricks</span><span>●</span><span>One trick a day</span><span>●</span>
       </div>
     </div>
 
@@ -143,7 +143,7 @@
 
         <div class="bento">
           <a class="tile tile-big dark-tile reveal" href="#class">
-            <span class="tile-num">01</span>
+            <span class="tile-num mono">01</span>
             <h3>A free live class, every single week</h3>
             <p>One focused hour of strategy and practice. Bring your questions, learn a method, and solve real problems together.</p>
             <span class="tile-link">See class details <span class="arrow">→</span></span>
@@ -155,25 +155,25 @@
               </div>
             </div>
           </a>
-          <a class="tile tile-violet reveal" href="#shorts-section">
-            <span class="tile-num">02</span>
-            <h3>One trick. Under a minute.</h3>
-            <p>YouTube Shorts that teach one SAT skill at a time, so you can learn on the bus.</p>
-            <span class="tile-link">Watch Shorts <span class="arrow">→</span></span>
+          <a class="tile tile-emerald reveal" href="/vocab.html">
+            <span class="tile-num mono">02</span>
+            <h3>SAT Vocab Studio</h3>
+            <p>40 high-frequency Words-in-Context terms with 3D flashcards, exam traps, and instant drills.</p>
+            <span class="tile-link">Study vocabulary <span class="arrow">→</span></span>
           </a>
           <a class="tile tile-lime reveal" href="/practice.html">
-            <span class="tile-num">03</span>
+            <span class="tile-num mono">03</span>
             <h3>Practice that explains itself</h3>
             <p>Digital SAT style questions with full explanations, so you know <em>why</em> an answer is right.</p>
             <span class="tile-link">Start practicing <span class="arrow">→</span></span>
           </a>
+          <a class="tile tile-stat reveal" href="#shorts-section" style="text-decoration:none">
+            <span class="big-stat mono">60s</span>
+            <p>YouTube Shorts that teach one SAT skill at a time, so you can learn on the go.</p>
+          </a>
           <div class="tile tile-stat reveal">
-            <span class="big-stat">$<span data-count="0">0</span></span>
+            <span class="big-stat mono">$<span data-count="0">0</span></span>
             <p>Sign-up fees, subscriptions, or hidden upsells. Ever.</p>
-          </div>
-          <div class="tile tile-stat reveal">
-            <span class="big-stat">2</span>
-            <p>Sections covered: Math and Reading &amp; Writing.</p>
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@
 
     <!-- THE SAT, DECODED -->
     <section class="dark sat-section" id="sat">
-      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div><div class="grid-lines"></div></div>
+      <div class="hero-bg" aria-hidden="true"><div class="glow glow-1"></div></div>
       <div class="container">
         <div class="section-head split reveal">
           <div>
@@ -427,6 +427,44 @@
       </div>
     </section>
 
+    <!-- VOCAB SPOTLIGHT -->
+    <section class="paper vocab-spotlight" id="vocab-section">
+      <div class="container vocab-spot-grid">
+        <div class="reveal">
+          <span class="eyebrow">Words in Context</span>
+          <h2 class="h2">High-frequency SAT <em>vocabulary.</em></h2>
+          <p class="account-copy">Roughly 1 in 5 Reading &amp; Writing questions tests precision vocabulary in context. Flip today's word, study the exact SAT trap clue, and drill 40 hand-picked terms in our free Vocab Studio.</p>
+          <div class="vocab-spot-tags" id="spot-words" aria-label="Sample SAT words"></div>
+          <div class="btn-row" style="margin-top:1.75rem">
+            <a class="btn btn-dark btn-lg" href="/vocab.html">Open Vocab Studio <span class="arrow" aria-hidden="true">→</span></a>
+            <button class="btn btn-ghost btn-lg" type="button" id="spot-next">Shuffle word</button>
+          </div>
+        </div>
+        <div class="spot-card-wrap reveal">
+          <div class="spot-card" id="spot-card" role="button" tabindex="0" aria-pressed="false" aria-label="Flip word of the day card">
+            <div class="spot-face spot-front">
+              <div class="spot-top">
+                <span class="tag sec-rw" id="spot-cat">Evidence &amp; Logic</span>
+                <span class="mono spot-hint">Click to flip</span>
+              </div>
+              <h3 class="spot-word" id="spot-word">corroborate</h3>
+              <p class="spot-sub"><span id="spot-pos">verb</span> · <span class="mono" id="spot-phonetic">/kəˈrɒb.ə.reɪt/</span></p>
+              <p class="spot-prompt" id="spot-example"></p>
+            </div>
+            <div class="spot-face spot-back">
+              <div class="spot-top">
+                <b id="spot-back-word">corroborate</b>
+                <span class="mono spot-hint">Meaning &amp; SAT clue</span>
+              </div>
+              <p class="spot-def" id="spot-def"></p>
+              <p class="spot-tip"><b>SAT clue:</b> <span id="spot-tip"></span></p>
+              <div class="spot-syns" id="spot-syns"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TRY A QUESTION -->
     <section class="dark try-section" id="try">
       <div class="hero-bg" aria-hidden="true"><div class="glow glow-2"></div></div>
@@ -455,7 +493,7 @@
         <div class="reveal">
           <span class="eyebrow">Free account</span>
           <h2 class="h2">Watch your score <em>climb.</em></h2>
-          <p class="account-copy">Create a free account to save every practice answer, track your accuracy in Math and Reading &amp; Writing, and set a target score to aim for.</p>
+          <p class="account-copy">Create a free account to save every practice answer, sync your mastered SAT vocabulary words, track your accuracy in Math and Reading &amp; Writing, and set a target score.</p>
           <div class="btn-row">
             <a class="btn btn-dark btn-lg" href="/signup.html" data-auth-cta>Create free account <span class="arrow" aria-hidden="true">→</span></a>
             <a class="btn btn-ghost btn-lg" href="/login.html" data-auth-link>Log in</a>
@@ -464,9 +502,9 @@
         <div class="dash-mock reveal" aria-hidden="true">
           <div class="dm-head"><span class="dm-avatar">A</span><div><b>Hi, Alex</b><small>Target 1450</small></div><span class="dm-chip">Example</span></div>
           <div class="dm-stats">
-            <div><small>Answered</small><b data-count="48">0</b></div>
-            <div><small>Accuracy</small><b><span data-count="83">0</span>%</b></div>
-            <div><small>Correct</small><b data-count="40">0</b></div>
+            <div><small>Answered</small><b class="mono" data-count="48">0</b></div>
+            <div><small>Accuracy</small><b class="mono"><span data-count="83">0</span>%</b></div>
+            <div><small>Vocab</small><b class="mono" data-count="26">0</b></div>
           </div>
           <div class="dm-bars">
             <div><span>Math</span><i style="--w:88%"></i></div>
@@ -492,15 +530,15 @@
         <div class="faq reveal">
           <details>
             <summary>Is Upscore really free?</summary>
-            <p>Yes. The live class, the Shorts and the practice questions are all free. There is nothing to buy and no payment details to enter.</p>
+            <p>Yes. The live class, the Vocab Studio, the Shorts, and the practice questions are all free. There is nothing to buy and no payment details to enter.</p>
           </details>
           <details>
             <summary>Do I need an account?</summary>
-            <p>No. The class, Shorts and practice all work without one. A free account just saves your practice answers so you can track your progress over time.</p>
+            <p>No. The class, Vocab Studio, Shorts, and practice all work without one. A free account just saves your practice answers and mastered words so you can track your progress over time.</p>
           </details>
           <details>
             <summary>Is this for the new Digital SAT?</summary>
-            <p>Yes. Everything is made for the Digital SAT: shorter Reading &amp; Writing passages, and Math where the built-in Desmos calculator is allowed.</p>
+            <p>Yes. Everything is made for the Digital SAT: shorter Reading &amp; Writing passages, Words-in-Context vocabulary, and Math where the built-in Desmos calculator is allowed.</p>
           </details>
           <details>
             <summary>What happens in the live class?</summary>
@@ -508,7 +546,7 @@
           </details>
           <details>
             <summary>I missed a class. What now?</summary>
-            <p>No problem. Catch up with the Shorts and practice questions, then join the next one. A new class happens every week.</p>
+            <p>No problem. Catch up with the Shorts, vocab flashcards, and practice questions, then join the next one. A new class happens every week.</p>
           </details>
           <details>
             <summary>Can I send in a question I'm stuck on?</summary>
@@ -530,7 +568,7 @@
         <h2 class="mega reveal">Your next score<br>starts <em>this week.</em></h2>
         <div class="btn-row center reveal">
           <a class="btn btn-lime btn-lg magnetic" href="#class">Join the free class <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost btn-lg" data-yt href="https://www.youtube.com/">▶ Subscribe on YouTube</a>
+          <a class="btn btn-ghost btn-lg" href="/vocab.html">Study SAT vocab</a>
         </div>
       </div>
     </section>
@@ -547,8 +585,9 @@
         <nav class="footer-links" aria-label="Footer">
           <a href="#sat">The SAT</a>
           <a href="#class">Live class</a>
-          <a href="#shorts-section">Shorts</a>
           <a href="/practice.html">Practice</a>
+          <a href="/vocab.html">Vocab</a>
+          <a href="#shorts-section">Shorts</a>
           <a href="#ask">Ask a question</a>
           <a data-yt href="https://www.youtube.com/">YouTube</a>
           <a href="/login.html" data-auth-link>Log in</a>
@@ -564,6 +603,7 @@
 
   <script src="/config.js"></script>
   <script src="/questions.js"></script>
+  <script src="/vocab.js"></script>
   <script src="/ui.js"></script>
   <script src="/main.js"></script>
 </body>

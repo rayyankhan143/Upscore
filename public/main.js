@@ -458,6 +458,77 @@
     showQ();
   }
 
+  // ---- Homepage Vocab Spotlight card
+  var spotCard = $("spot-card");
+  var VOCAB = window.UPSCORE_VOCAB || [];
+  if (spotCard && VOCAB.length) {
+    var today = new Date();
+    var spotIdx = (today.getFullYear() * 366 + today.getMonth() * 31 + today.getDate()) % VOCAB.length;
+    var spotFlipped = false;
+
+    function paintSpot(i) {
+      spotIdx = ((i % VOCAB.length) + VOCAB.length) % VOCAB.length;
+      spotFlipped = false;
+      spotCard.classList.remove("is-flipped");
+      spotCard.setAttribute("aria-pressed", "false");
+      var w = VOCAB[spotIdx];
+      setText("spot-cat", w.category);
+      setText("spot-word", w.word);
+      setText("spot-pos", w.pos);
+      setText("spot-phonetic", w.phonetic);
+      setText("spot-example", "“" + w.example + "”");
+      setText("spot-back-word", w.word + " (" + w.pos + ")");
+      setText("spot-def", w.definition);
+      setText("spot-tip", w.satTip);
+      var syns = $("spot-syns");
+      if (syns) {
+        syns.innerHTML = "";
+        (w.synonyms || []).forEach(function (s) {
+          var sp = document.createElement("span");
+          sp.className = "v-chip syn";
+          sp.textContent = s;
+          syns.appendChild(sp);
+        });
+      }
+      var pills = $("spot-words");
+      if (pills) {
+        pills.querySelectorAll("button").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(parseInt(b.getAttribute("data-vi"), 10) === spotIdx));
+        });
+      }
+    }
+
+    var pillWrap = $("spot-words");
+    if (pillWrap) {
+      pillWrap.innerHTML = "";
+      for (var k = 0; k < 5 && k < VOCAB.length; k++) {
+        (function (vi) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.setAttribute("data-vi", String(vi));
+          b.textContent = VOCAB[vi].word;
+          b.addEventListener("click", function () { paintSpot(vi); });
+          pillWrap.appendChild(b);
+        })((spotIdx + k) % VOCAB.length);
+      }
+    }
+
+    function toggleSpot() {
+      spotFlipped = !spotFlipped;
+      spotCard.classList.toggle("is-flipped", spotFlipped);
+      spotCard.setAttribute("aria-pressed", String(spotFlipped));
+    }
+    spotCard.addEventListener("click", toggleSpot);
+    spotCard.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSpot(); }
+    });
+    if ($("spot-next")) {
+      $("spot-next").addEventListener("click", function () { paintSpot(spotIdx + 1); });
+    }
+    paintSpot(spotIdx);
+  }
+
   var year = $("year");
   if (year) year.textContent = new Date().getFullYear();
 })();

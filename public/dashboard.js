@@ -200,9 +200,66 @@
     if (s.streak > 0) chip("🔥 " + plural(s.streak, "day") + " streak", true);
     if (user.target_score) chip("Goal: " + user.target_score);
     chip(plural(s.answered, "question") + " answered");
+    var VOCAB_LIST = window.UPSCORE_VOCAB || [];
+    var voc = s.vocab || { mastered: 0, learning: 0, words: {} };
+    if (VOCAB_LIST.length) {
+      chip(voc.mastered + " / " + VOCAB_LIST.length + " vocab mastered");
+      if ($("vocab-label")) $("vocab-label").textContent = voc.mastered + " of " + VOCAB_LIST.length + " mastered";
+      setTimeout(function () {
+        if ($("vocab-bar")) $("vocab-bar").style.width = Math.round((voc.mastered / VOCAB_LIST.length) * 100) + "%";
+      }, 180);
+    }
     if (daysAway === 0) chip("Live class today", true);
 
+    if (user.role === "admin") {
+      if ($("nav-admin-item")) $("nav-admin-item").hidden = false;
+      if ($("mobile-admin-link")) $("mobile-admin-link").hidden = false;
+    }
+
     renderPlan(s);
+  }
+
+  // ---------- word of the day ----------
+  var VOCAB_ALL = window.UPSCORE_VOCAB || [];
+  var wotdIdx = VOCAB_ALL.length ? (today.getFullYear() * 366 + today.getMonth() * 31 + today.getDate()) % VOCAB_ALL.length : 0;
+  function renderWotd() {
+    if (!VOCAB_ALL.length || !$("wotd-word")) return;
+    var w = VOCAB_ALL[wotdIdx % VOCAB_ALL.length];
+    $("wotd-word").textContent = w.word;
+    $("wotd-pos").textContent = w.pos;
+    $("wotd-phonetic").textContent = w.phonetic;
+    $("wotd-cat").textContent = w.category;
+    $("wotd-def").textContent = w.definition;
+    $("wotd-ex").textContent = "“" + w.example + "”";
+    $("wotd-tip").textContent = w.satTip;
+    var words = (lastStats && lastStats.vocab && lastStats.vocab.words) || {};
+    var done = words[w.word.toLowerCase()] === "mastered";
+    var btn = $("wotd-master");
+    if (btn) {
+      btn.textContent = done ? "✓ Mastered" : "✓ I know this word";
+      btn.disabled = done;
+    }
+  }
+  if ($("wotd-next")) {
+    $("wotd-next").addEventListener("click", function () {
+      wotdIdx = (wotdIdx + 1) % Math.max(1, VOCAB_ALL.length);
+      renderWotd();
+    });
+  }
+  if ($("wotd-master")) {
+    $("wotd-master").addEventListener("click", function () {
+      if (!VOCAB_ALL.length) return;
+      var w = VOCAB_ALL[wotdIdx % VOCAB_ALL.length];
+      api("/api/vocab", { word: w.word, status: "mastered" })
+        .then(function () { return api("/api/me"); })
+        .then(function (d) {
+          if (d && d.user) {
+            renderStats(d.user, d.stats);
+            renderWotd();
+          }
+        })
+        .catch(function () {});
+    });
   }
 
   // ---------- question of the day ----------
@@ -254,7 +311,7 @@
     if (reduced) return;
     var cv = $("confetti"), ctx = cv.getContext("2d");
     var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
-    var colors = ["#c6f432", "#7b61ff", "#ff6b4a", "#0a0a0f", "#2f80ed"];
+    var colors = ["#d4f238", "#10b981", "#d9532f", "#0e1013", "#2563eb"];
     var bits = [];
     for (var i = 0; i < 120; i++) {
       bits.push({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.45, vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 10,
@@ -276,14 +333,16 @@
   // ---------- load ----------
   window.Upscore.me.then(function (d) {
     if (!d || !d.user) { location.replace("/login?next=/dashboard"); return; }
-    renderStats(d.user, d.stats || { answered: 0, correct: 0, keys: {}, recent: [], streak: 0 });
+    renderStats(d.user, d.stats || { answered: 0, correct: 0, keys: {}, recent: [], streak: 0, vocab: { mastered: 0, learning: 0, words: {} } });
     showQuestion();
+    renderWotd();
   });
   // Answers given before signing up (homepage quick check, practice page) were just saved: refresh.
   document.addEventListener("upscore:synced", function () {
     api("/api/me").then(function (d) {
       if (!d.user) return;
       renderStats(d.user, d.stats);
+      renderWotd();
       if (shown && d.stats && d.stats.keys && window.Upscore.qKey(shown) in d.stats.keys) showQuestion();
     }).catch(function () {});
   });

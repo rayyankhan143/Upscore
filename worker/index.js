@@ -9,15 +9,19 @@
 //   GET  /api/me                                         -> who is logged in (or null) + practice stats
 //   POST /api/password          {current, password}      -> change your password
 //   POST /api/progress          {key, section, correct}  -> save a practice answer (logged in)
+//   POST /api/vocab             {word, status}           -> save vocab mastery status (logged in)
 //   POST /api/profile           {name, target_score}     -> update your name / goal score (logged in)
 //   POST /api/account/delete    {password}               -> delete your account and its data (logged in)
 //   POST /api/remind            {email, name}            -> join the live-class reminder list
 //   POST /api/ask               {question, name, section} -> send a question to answer in the live class
-//   GET  /api/admin/stats                                -> numbers + latest accounts (admins only)
+//   GET  /api/admin/stats                                -> rich analytics, trends, breakdowns + accounts (admins only)
+//   GET  /api/admin/user?id=N                            -> detailed student profile & activity (admins only)
 //   GET  /api/admin/inbox                                -> sent-in questions + reminder list (admins only)
 //   POST /api/admin/ask         {id, status}             -> mark a sent-in question done / new / deleted (admins only)
 //   POST /api/admin/role        {id, role}               -> make someone admin / user (admins only)
 //   POST /api/admin/password    {id, password}           -> set a new password for someone (admins only)
+//   POST /api/admin/reminder/delete {id}                 -> remove a reminder subscriber (admins only)
+//   POST /api/admin/user/delete {id}                     -> delete a student account (admins only)
 //
 // Passwords are never stored: only a salted PBKDF2-SHA256 hash.
 //
@@ -55,6 +59,14 @@ const SETUP = [
     correct INTEGER NOT NULL,
     answered_at TEXT DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, question_key)
+  )`,
+  `CREATE TABLE IF NOT EXISTS up_vocab (
+    user_id INTEGER NOT NULL,
+    word TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'learning',
+    reviews INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, word)
   )`,
   `CREATE TABLE IF NOT EXISTS up_reminders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -216,6 +228,20 @@ async function stats(env, userId) {
   out.streak = streak;
   out.practiced_today = days.has(iso(new Date()));
   out.days_practiced = days.size;
+
+  const vocabRows = await env.DB.prepare(
+    "SELECT word, status, reviews, updated_at FROM up_vocab WHERE user_id = ? ORDER BY updated_at DESC"
+  )
+    .bind(userId)
+    .all();
+  const vocab = { mastered: 0, learning: 0, total_reviews: 0, words: {} };
+  for (const v of vocabRows.results) {
+    vocab.words[v.word] = v.status;
+    vocab.total_reviews += v.reviews || 0;
+    if (v.status === "mastered") vocab.mastered++;
+    else vocab.learning++;
+  }
+  out.vocab = vocab;
   return out;
 }
 
@@ -324,6 +350,26 @@ async function saveProgress(request, env) {
   return json({ ok: true });
 }
 
+async function saveVocab(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "Please log in." }, 401);
+  const body = await readJson(request);
+  const word = String(body?.word ?? "").trim().toLowerCase().slice(0, 60);
+  const status = body?.status === "mastered" ? "mastered" : body?.status === "reset" ? "reset" : "learning";
+  if (!word) return json({ error: "Missing word." }, 400);
+  if (status === "reset") {
+    await env.DB.prepare("DELETE FROM up_vocab WHERE user_id = ? AND word = ?").bind(user.id, word).run();
+    return json({ ok: true });
+  }
+  await env.DB.prepare(
+    `INSERT INTO up_vocab (user_id, word, status, reviews) VALUES (?, ?, ?, 1)
+     ON CONFLICT(user_id, word) DO UPDATE SET status = excluded.status, reviews = up_vocab.reviews + 1, updated_at = CURRENT_TIMESTAMP`
+  )
+    .bind(user.id, word, status)
+    .run();
+  return json({ ok: true });
+}
+
 async function updateProfile(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: "Please log in." }, 401);
@@ -347,6 +393,7 @@ async function deleteAccount(request, env) {
   }
   await env.DB.batch([
     env.DB.prepare("DELETE FROM up_progress WHERE user_id = ?").bind(user.id),
+    env.DB.prepare("DELETE FROM up_vocab WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM up_sessions WHERE user_id = ?").bind(user.id),
     env.DB.prepare("UPDATE up_asks SET user_id = NULL WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM up_users WHERE id = ?").bind(user.id),
@@ -406,33 +453,248 @@ async function requireAdmin(request, env) {
 async function adminStats(request, env) {
   const [, denied] = await requireAdmin(request, env);
   if (denied) return denied;
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().replace("T", " ").slice(0, 19);
-  const [users, newThisWeek, active, answers, recent, asks, reminders] = await env.DB.batch([
-    env.DB.prepare("SELECT COUNT(*) AS n FROM up_users"),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM up_users WHERE created_at >= ?").bind(weekAgo),
+  const todayStr = nowDate.toISOString().slice(0, 10);
+
+  const [
+    userSummary,
+    activeSessions,
+    active7d,
+    progressSummary,
+    vocabSummary,
+    asksSummary,
+    remindersCount,
+    recentUsers,
+    questionStats,
+    vocabStats,
+    dailySignups,
+    dailyAnswers,
+    dailyVocab,
+    recentSignups,
+    recentAnswers,
+    recentAsks,
+    recentReminders,
+  ] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n,
+              SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) AS admins,
+              SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS new_week,
+              SUM(CASE WHEN substr(created_at, 1, 10) = ? THEN 1 ELSE 0 END) AS new_today,
+              ROUND(AVG(target_score)) AS avg_target
+         FROM up_users`
+    ).bind(weekAgo, todayStr),
     env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM up_sessions WHERE expires_at > ?").bind(now),
-    env.DB.prepare("SELECT COUNT(*) AS n, SUM(correct) AS c FROM up_progress"),
+    env.DB.prepare(
+      `SELECT COUNT(DISTINCT uid) AS n FROM (
+         SELECT id AS uid FROM up_users WHERE last_login_at >= ?
+         UNION
+         SELECT user_id AS uid FROM up_progress WHERE answered_at >= ?
+         UNION
+         SELECT user_id AS uid FROM up_vocab WHERE updated_at >= ?
+       )`
+    ).bind(weekAgo, weekAgo, weekAgo),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n,
+              SUM(correct) AS c,
+              SUM(CASE WHEN section = 'math' THEN 1 ELSE 0 END) AS math_n,
+              SUM(CASE WHEN section = 'math' THEN correct ELSE 0 END) AS math_c,
+              SUM(CASE WHEN section = 'rw' THEN 1 ELSE 0 END) AS rw_n,
+              SUM(CASE WHEN section = 'rw' THEN correct ELSE 0 END) AS rw_c
+         FROM up_progress`
+    ),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS n,
+              SUM(CASE WHEN status = 'mastered' THEN 1 ELSE 0 END) AS mastered,
+              SUM(CASE WHEN status != 'mastered' THEN 1 ELSE 0 END) AS learning,
+              COALESCE(SUM(reviews), 0) AS reviews,
+              COUNT(DISTINCT user_id) AS users
+         FROM up_vocab`
+    ),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS open_n,
+              SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_n
+         FROM up_asks`
+    ),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_reminders"),
     env.DB.prepare(
       `SELECT u.id, u.name, u.email, u.role, u.target_score, u.created_at, u.last_login_at,
-              (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id) AS answered
-         FROM up_users u ORDER BY u.id DESC LIMIT 100`
+              (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id) AS answered,
+              (SELECT COALESCE(SUM(p.correct), 0) FROM up_progress p WHERE p.user_id = u.id) AS correct,
+              (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id AND p.section = 'math') AS math_answered,
+              (SELECT COALESCE(SUM(p.correct), 0) FROM up_progress p WHERE p.user_id = u.id AND p.section = 'math') AS math_correct,
+              (SELECT COUNT(*) FROM up_progress p WHERE p.user_id = u.id AND p.section = 'rw') AS rw_answered,
+              (SELECT COALESCE(SUM(p.correct), 0) FROM up_progress p WHERE p.user_id = u.id AND p.section = 'rw') AS rw_correct,
+              (SELECT COUNT(*) FROM up_vocab v WHERE v.user_id = u.id AND v.status = 'mastered') AS vocab_mastered,
+              (SELECT COUNT(*) FROM up_vocab v WHERE v.user_id = u.id AND v.status != 'mastered') AS vocab_learning,
+              (SELECT COUNT(*) FROM up_asks a WHERE a.user_id = u.id) AS asks_count,
+              (SELECT COUNT(*) FROM up_sessions s WHERE s.user_id = u.id AND s.expires_at > ?) AS active_sessions,
+              (SELECT MAX(ts) FROM (
+                 SELECT u.last_login_at AS ts
+                 UNION ALL SELECT MAX(answered_at) FROM up_progress WHERE user_id = u.id
+                 UNION ALL SELECT MAX(updated_at) FROM up_vocab WHERE user_id = u.id
+              )) AS last_active_at
+         FROM up_users u ORDER BY u.id DESC LIMIT 200`
+    ).bind(now),
+    env.DB.prepare(
+      `SELECT question_key, section, COUNT(*) AS attempts, SUM(correct) AS correct
+         FROM up_progress
+        GROUP BY question_key, section
+        ORDER BY (CAST(SUM(correct) AS REAL) / COUNT(*)) ASC, attempts DESC
+        LIMIT 25`
     ),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM up_asks WHERE status = 'new'"),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM up_reminders"),
+    env.DB.prepare(
+      `SELECT word,
+              SUM(CASE WHEN status = 'mastered' THEN 1 ELSE 0 END) AS mastered,
+              SUM(CASE WHEN status != 'mastered' THEN 1 ELSE 0 END) AS learning,
+              COALESCE(SUM(reviews), 0) AS reviews
+         FROM up_vocab
+        GROUP BY word
+        ORDER BY learning DESC, reviews DESC
+        LIMIT 20`
+    ),
+    env.DB.prepare(
+      "SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS n FROM up_users WHERE created_at >= ? GROUP BY day"
+    ).bind(weekAgo),
+    env.DB.prepare(
+      "SELECT substr(answered_at, 1, 10) AS day, COUNT(*) AS n FROM up_progress WHERE answered_at >= ? GROUP BY day"
+    ).bind(weekAgo),
+    env.DB.prepare(
+      "SELECT substr(updated_at, 1, 10) AS day, COUNT(*) AS n FROM up_vocab WHERE updated_at >= ? GROUP BY day"
+    ).bind(weekAgo),
+    env.DB.prepare("SELECT id, name, email, created_at AS at FROM up_users ORDER BY id DESC LIMIT 8"),
+    env.DB.prepare(
+      `SELECT u.name, p.section, p.correct, p.question_key, p.answered_at AS at
+         FROM up_progress p JOIN up_users u ON u.id = p.user_id
+        ORDER BY p.answered_at DESC LIMIT 10`
+    ),
+    env.DB.prepare("SELECT id, name, section, status, question, created_at AS at FROM up_asks ORDER BY id DESC LIMIT 6"),
+    env.DB.prepare("SELECT id, email, name, created_at AS at FROM up_reminders ORDER BY id DESC LIMIT 6"),
   ]);
+
   await env.DB.prepare("DELETE FROM up_sessions WHERE expires_at <= ?").bind(now).run();
+
+  // Build dense 7-day trend array (oldest -> today)
+  const mapByDay = (rows) => {
+    const m = {};
+    for (const r of rows) m[r.day] = r.n;
+    return m;
+  };
+  const sMap = mapByDay(dailySignups.results);
+  const aMap = mapByDay(dailyAnswers.results);
+  const vMap = mapByDay(dailyVocab.results);
+  const daily_activity = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+    daily_activity.push({
+      day: d,
+      signups: sMap[d] || 0,
+      answers: aMap[d] || 0,
+      vocab: vMap[d] || 0,
+    });
+  }
+
+  // Merge recent activity stream
+  const feed = [];
+  for (const r of recentSignups.results) {
+    feed.push({ type: "signup", actor: r.name, detail: "Created an account (" + r.email + ")", at: r.at });
+  }
+  for (const r of recentAnswers.results) {
+    feed.push({
+      type: "answer",
+      actor: r.name,
+      section: r.section,
+      correct: r.correct === 1,
+      detail: (r.correct === 1 ? "Answered a " : "Missed a ") + (r.section === "math" ? "Math" : "R&W") + " question",
+      at: r.at,
+    });
+  }
+  for (const r of recentAsks.results) {
+    feed.push({
+      type: "ask",
+      actor: r.name || "Anonymous",
+      section: r.section,
+      detail: "Sent a live-class question: " + String(r.question).slice(0, 80) + (r.question.length > 80 ? "…" : ""),
+      at: r.at,
+    });
+  }
+  for (const r of recentReminders.results) {
+    feed.push({ type: "reminder", actor: r.name || r.email, detail: "Joined the live-class reminder list", at: r.at });
+  }
+  feed.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+
+  const us = userSummary.results[0] || {};
+  const ps = progressSummary.results[0] || {};
+  const vs = vocabSummary.results[0] || {};
+  const as = asksSummary.results[0] || {};
+  const totalAnswers = ps.n || 0;
+  const totalCorrect = ps.c || 0;
+
   return json({
+    generated_at: now,
     totals: {
-      users: users.results[0].n,
-      new_this_week: newThisWeek.results[0].n,
-      logged_in: active.results[0].n,
-      answers: answers.results[0].n,
-      correct: answers.results[0].c || 0,
-      new_questions: asks.results[0].n,
-      reminders: reminders.results[0].n,
+      users: us.n || 0,
+      admins: us.admins || 0,
+      new_this_week: us.new_week || 0,
+      new_today: us.new_today || 0,
+      avg_target_score: us.avg_target || null,
+      logged_in: activeSessions.results[0]?.n || 0,
+      active_7d: active7d.results[0]?.n || 0,
+      answers: totalAnswers,
+      correct: totalCorrect,
+      accuracy_pct: totalAnswers ? Math.round((totalCorrect / totalAnswers) * 100) : 0,
+      math_answers: ps.math_n || 0,
+      math_correct: ps.math_c || 0,
+      rw_answers: ps.rw_n || 0,
+      rw_correct: ps.rw_c || 0,
+      vocab_mastered: vs.mastered || 0,
+      vocab_learning: vs.learning || 0,
+      vocab_reviews: vs.reviews || 0,
+      vocab_users: vs.users || 0,
+      new_questions: as.open_n || 0,
+      done_questions: as.done_n || 0,
+      total_questions: as.total || 0,
+      reminders: remindersCount.results[0]?.n || 0,
     },
-    users: recent.results,
+    daily_activity,
+    question_stats: questionStats.results,
+    vocab_stats: vocabStats.results,
+    recent_activity: feed.slice(0, 20),
+    users: recentUsers.results,
+  });
+}
+
+async function adminUser(request, env) {
+  const [, denied] = await requireAdmin(request, env);
+  if (denied) return denied;
+  const url = new URL(request.url);
+  const id = parseInt(url.searchParams.get("id"), 10);
+  if (!id) return json({ error: "Missing student id." }, 400);
+  const now = new Date().toISOString();
+  const [userRow, sessionsRow, progressRows, vocabRows, asksRows] = await env.DB.batch([
+    env.DB.prepare("SELECT id, name, email, role, target_score, created_at, last_login_at FROM up_users WHERE id = ?").bind(id),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM up_sessions WHERE user_id = ? AND expires_at > ?").bind(id, now),
+    env.DB.prepare(
+      "SELECT question_key, section, correct, answered_at FROM up_progress WHERE user_id = ? ORDER BY answered_at DESC LIMIT 30"
+    ).bind(id),
+    env.DB.prepare(
+      "SELECT word, status, reviews, updated_at FROM up_vocab WHERE user_id = ? ORDER BY status = 'mastered' DESC, updated_at DESC LIMIT 50"
+    ).bind(id),
+    env.DB.prepare(
+      "SELECT id, section, question, status, created_at FROM up_asks WHERE user_id = ? ORDER BY id DESC LIMIT 15"
+    ).bind(id),
+  ]);
+  const user = userRow.results[0];
+  if (!user) return json({ error: "Student not found." }, 404);
+  return json({
+    user,
+    active_sessions: sessionsRow.results[0]?.n || 0,
+    stats: await stats(env, id),
+    progress: progressRows.results,
+    vocab: vocabRows.results,
+    asks: asksRows.results,
   });
 }
 
@@ -468,11 +730,28 @@ async function adminResetPassword(request, env) {
   return json({ ok: true });
 }
 
+async function adminDeleteUser(request, env) {
+  const [admin, denied] = await requireAdmin(request, env);
+  if (denied) return denied;
+  const body = await readJson(request);
+  const id = parseInt(body?.id, 10);
+  if (!id) return json({ error: "Missing account." }, 400);
+  if (id === admin.id) return json({ error: "You can’t delete your own admin account from here." }, 400);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM up_progress WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM up_vocab WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM up_sessions WHERE user_id = ?").bind(id),
+    env.DB.prepare("UPDATE up_asks SET user_id = NULL WHERE user_id = ?").bind(id),
+    env.DB.prepare("DELETE FROM up_users WHERE id = ?").bind(id),
+  ]);
+  return json({ ok: true });
+}
+
 async function adminInbox(request, env) {
   const [, denied] = await requireAdmin(request, env);
   if (denied) return denied;
   const [asks, reminders] = await env.DB.batch([
-    env.DB.prepare("SELECT id, name, section, question, status, created_at FROM up_asks ORDER BY status = 'done', id DESC LIMIT 200"),
+    env.DB.prepare("SELECT id, name, section, question, status, user_id, created_at FROM up_asks ORDER BY status = 'done', id DESC LIMIT 200"),
     env.DB.prepare("SELECT id, email, name, created_at FROM up_reminders ORDER BY id DESC"),
   ]);
   return json({ asks: asks.results, reminders: reminders.results });
@@ -492,6 +771,16 @@ async function adminAsk(request, env) {
   return json({ ok: true });
 }
 
+async function adminDeleteReminder(request, env) {
+  const [, denied] = await requireAdmin(request, env);
+  if (denied) return denied;
+  const body = await readJson(request);
+  const id = parseInt(body?.id, 10);
+  if (!id) return json({ error: "Missing reminder." }, 400);
+  await env.DB.prepare("DELETE FROM up_reminders WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
 const ROUTES = {
   "POST /api/signup": signup,
   "POST /api/login": login,
@@ -499,15 +788,19 @@ const ROUTES = {
   "GET /api/me": me,
   "POST /api/password": changePassword,
   "POST /api/progress": saveProgress,
+  "POST /api/vocab": saveVocab,
   "POST /api/profile": updateProfile,
   "POST /api/account/delete": deleteAccount,
   "POST /api/remind": remind,
   "POST /api/ask": ask,
   "GET /api/admin/stats": adminStats,
+  "GET /api/admin/user": adminUser,
   "POST /api/admin/role": adminRole,
   "POST /api/admin/password": adminResetPassword,
+  "POST /api/admin/user/delete": adminDeleteUser,
   "GET /api/admin/inbox": adminInbox,
   "POST /api/admin/ask": adminAsk,
+  "POST /api/admin/reminder/delete": adminDeleteReminder,
 };
 
 export default {
